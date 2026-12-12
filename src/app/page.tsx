@@ -883,7 +883,7 @@ export default function Home() {
 
       {/* Before & after results */}
       <section id="results" className="relative scroll-mt-24 overflow-hidden bg-forest py-20 text-white sm:py-24">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-leaf-green/15 blur-3xl" />
           <div className="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-yellow-accent/10 blur-3xl" />
         </div>
@@ -1690,7 +1690,7 @@ export default function Home() {
 
       {/* Contact */}
       <section id="contact" className="relative scroll-mt-24 overflow-hidden bg-deep-green py-20 text-white sm:py-24">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-leaf-green/20 blur-3xl" />
           <div className="absolute -bottom-32 -right-16 h-80 w-80 rounded-full bg-yellow-accent/10 blur-3xl" />
         </div>
