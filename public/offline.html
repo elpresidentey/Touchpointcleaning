@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#075e54" />
+    <title>Offline | Touchpoint Cleaning Hub</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #dcf8c6;
+        color: #075e54;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+      .card {
+        width: min(100%, 420px);
+        padding: 40px 28px;
+        border-radius: 28px;
+        background: #fff;
+        box-shadow: 0 24px 60px -24px rgba(5, 62, 54, 0.35);
+      }
+      img {
+        width: 112px;
+        height: auto;
+        margin: 0 auto 24px;
+        display: block;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.75rem;
+        letter-spacing: -0.03em;
+      }
+      p {
+        margin: 12px 0 0;
+        color: #455a52;
+        line-height: 1.6;
+        font-size: 0.95rem;
+      }
+      button {
+        margin-top: 28px;
+        width: 100%;
+        padding: 14px 20px;
+        border: 0;
+        border-radius: 14px;
+        background: #075e54;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0e7c56;
+      }
+      small {
+        display: block;
+        margin-top: 18px;
+        color: #6b8279;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="/logo-mark.png" alt="Touchpoint Cleaning Hub" />
+      <h1>You&apos;re offline</h1>
+      <p>
+        We couldn&apos;t reach the internet. Pages you&apos;ve already visited are still
+        available, but sending a quote request needs a connection.
+      </p>
+      <button type="button" onclick="location.reload()">Try again</button>
+      <small>Touchpoint Cleaning Hub &middot; Lagos, Nigeria</small>
+    </main>
+  </body>
+</html>
