@@ -27,6 +27,7 @@ import {
   Star,
   WhatsApp,
 } from "@/components/icons";
+import { defaultProjects, type Project } from "@/lib/project-types";
 
 const PHONE_NUMBER = "+2348149782306";
 const WHATSAPP_URL = "https://wa.me/2348149782306";
@@ -54,54 +55,6 @@ const pestServices = [
 ];
 
 const allServices = [...cleaningServices, ...pestServices];
-
-const results = [
-  {
-    title: "Living room reset",
-    tag: "Deep clean",
-    location: "Lagos",
-    note: "Post-renovation clutter cleared, floors cleaned and every surface wiped down.",
-    before: "/images/results/living-room-before.webp",
-    after: "/images/results/living-room-after.webp",
-    thumb: "/images/results/living-room-thumb.webp",
-  },
-  {
-    title: "Toilet restoration",
-    tag: "Bathroom",
-    location: "Lagos",
-    note: "Heavy staining lifted from the bowl, seat and surrounding tiles.",
-    before: "/images/results/toilet-before.webp",
-    after: "/images/results/toilet-after.webp",
-    thumb: "/images/results/toilet-thumb.webp",
-  },
-  {
-    title: "Shower deep clean",
-    tag: "Bathroom",
-    location: "Lagos",
-    note: "Grime and build-up removed from the tray, tiles and glass.",
-    before: "/images/results/shower-before.webp",
-    after: "/images/results/shower-after.webp",
-    thumb: "/images/results/shower-thumb.webp",
-  },
-  {
-    title: "Post-construction clean",
-    tag: "Post-build",
-    location: "Lagos",
-    note: "Paint splatter and builder's dust removed from the door, cabinet and floor.",
-    before: "/images/results/post-construction-before.webp",
-    after: "/images/results/post-construction-after.webp",
-    thumb: "/images/results/post-construction-thumb.webp",
-  },
-  {
-    title: "Site clean-up",
-    tag: "Post-build",
-    location: "Lagos",
-    note: "Debris cleared and every surface scrubbed after renovation work.",
-    before: "/images/results/site-bathroom-before.webp",
-    after: "/images/results/site-bathroom-after.webp",
-    thumb: "/images/results/site-bathroom-thumb.webp",
-  },
-];
 
 const heroSlides = [
   {
@@ -388,6 +341,7 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
 
 export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [results, setResults] = useState<Project[]>(defaultProjects);
   const [activeResult, setActiveResult] = useState(0);
   const [showAfter, setShowAfter] = useState(true);
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
@@ -419,6 +373,25 @@ export default function Home() {
     updatePreference();
     query.addEventListener("change", updatePreference);
     return () => query.removeEventListener("change", updatePreference);
+  }, []);
+
+  // Load the client's before & after projects, falling back to the built-in set.
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/projects")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { configured?: boolean; projects?: Project[] } | null) => {
+        if (cancelled || !data?.configured) return;
+        setResults(data.projects ?? []);
+        setActiveResult(0);
+        setShowAfter(true);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Auto-rotate the hero, pausing on hover, focus or manual pause.
@@ -882,6 +855,7 @@ export default function Home() {
       </section>
 
       {/* Before & after results */}
+      {results.length > 0 && (
       <section id="results" className="relative scroll-mt-24 overflow-hidden bg-forest py-20 text-white sm:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-leaf-green/15 blur-3xl" />
@@ -910,7 +884,7 @@ export default function Home() {
           >
             {results.map((result, index) => (
               <button
-                key={result.title}
+                key={result.id}
                 type="button"
                 onClick={() => {
                   setActiveResult(index);
@@ -938,8 +912,6 @@ export default function Home() {
                 <img
                   src={showAfter ? results[activeResult].after : results[activeResult].before}
                   alt={`${showAfter ? "After" : "Before"}: ${results[activeResult].title}`}
-                  loading="lazy"
-                  decoding="async"
                   className="absolute inset-0 h-full w-full object-contain"
                 />
                 <span className="absolute left-3 top-3 rounded-full bg-forest/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white">
@@ -981,13 +953,11 @@ export default function Home() {
               <div className="relative hidden aspect-[4/3] bg-mint md:block">
                 {results.map((result, index) =>
                   index === activeResult ? (
-                    <div key={result.title} className="absolute inset-0">
+                    <div key={result.id} className="absolute inset-0">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={showAfter ? result.after : result.before}
                         alt={`${showAfter ? "After" : "Before"}: ${result.title}`}
-                        loading="lazy"
-                        decoding="async"
                         className="absolute inset-0 h-full w-full object-contain"
                       />
                     </div>
@@ -1046,7 +1016,7 @@ export default function Home() {
                 >
                   {results.map((result, index) => (
                     <button
-                      key={result.title}
+                      key={result.id}
                       type="button"
                       onClick={() => {
                         setActiveResult(index);
@@ -1112,6 +1082,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* How it works */}
       <section id="how-it-works" className="relative scroll-mt-24 overflow-hidden bg-mint py-20 sm:py-24">

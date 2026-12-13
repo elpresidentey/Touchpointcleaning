@@ -86,3 +86,19 @@ vercel
 ```
 
 Or connect to Vercel via their dashboard for automatic deployments.
+
+## Admin panel
+
+The client manages the homepage before & after gallery at **`/admin`**. Projects and photos are stored in Supabase, so updates appear for visitors without a redeploy.
+
+One-time setup:
+
+1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard).
+2. Open the **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). It creates the `projects` table, the public `project-media` photo bucket and seeds the current showcase.
+3. Copy `.env.example` to `.env.local` (and add the same variables in Vercel → Settings → Environment Variables):
+   - `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from Supabase → Settings → API.
+   - `ADMIN_PASSWORD` — the password the client types at `/admin`.
+   - `ADMIN_SESSION_SECRET` — any long random string used to sign the session cookie.
+4. Run `npm run dev` locally or redeploy on Vercel.
+
+Until Supabase is configured, the public site keeps showing the built-in showcase and `/admin` explains the setup steps. If the table is empty, the homepage hides the gallery section.

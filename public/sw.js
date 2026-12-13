@@ -1,6 +1,6 @@
 /* Touchpoint PWA service worker */
-const SHELL_CACHE = "touchpoint-shell-v4";
-const RUNTIME_CACHE = "touchpoint-runtime-v4";
+const SHELL_CACHE = "touchpoint-shell-v5";
+const RUNTIME_CACHE = "touchpoint-runtime-v5";
 
 const APP_SHELL = [
   "/",
@@ -53,11 +53,14 @@ self.addEventListener("fetch", (event) => {
   // Let Next.js handle its RSC/prefetch requests directly.
   if (url.searchParams.has("_rsc")) return;
 
+  // Never cache the admin area or API responses.
+  if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/")) return;
+
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && url.pathname === "/") {
             const copy = response.clone();
             caches.open(SHELL_CACHE).then((cache) => cache.put("/", copy));
           }
