@@ -1,9 +1,13 @@
 /* Touchpoint PWA service worker */
-const SHELL_CACHE = "touchpoint-shell-v5";
-const RUNTIME_CACHE = "touchpoint-runtime-v5";
+const SHELL_CACHE = "touchpoint-shell-v6";
+const RUNTIME_CACHE = "touchpoint-runtime-v6";
 
+/*
+ * Only static, non-HTML files are precached. Pages are never cached: a cached
+ * page points at build-specific script files that disappear on the next
+ * deploy, which leaves a page that looks fine but has no working buttons.
+ */
 const APP_SHELL = [
-  "/",
   "/offline.html",
   "/logo.png",
   "/logo-mark.png",
@@ -12,6 +16,9 @@ const APP_SHELL = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];
+
+// Don't leave the user on a blank screen when the network stalls.
+const NAVIGATION_TIMEOUT_MS = 12000;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -58,21 +65,18 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok && url.pathname === "/") {
-            const copy = response.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put("/", copy));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached =
-            (await caches.match(request)) ||
-            (await caches.match("/")) ||
-            (await caches.match("/offline.html"));
-          return cached || Response.error();
-        }),
+      (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), NAVIGATION_TIMEOUT_MS);
+
+        try {
+          return await fetch(request, { signal: controller.signal });
+        } catch {
+          return (await caches.match("/offline.html")) || Response.error();
+        } finally {
+          clearTimeout(timer);
+        }
+      })(),
     );
     return;
   }
