@@ -1,6 +1,6 @@
 /* Touchpoint PWA service worker */
-const SHELL_CACHE = "touchpoint-shell-v6";
-const RUNTIME_CACHE = "touchpoint-runtime-v6";
+const SHELL_CACHE = "touchpoint-shell-v8";
+const RUNTIME_CACHE = "touchpoint-runtime-v8";
 
 /*
  * Only static, non-HTML files are precached. Pages are never cached: a cached
@@ -11,8 +11,8 @@ const APP_SHELL = [
   "/offline.html",
   "/logo.png",
   "/logo-mark.png",
-  "/images/cleaner.webp",
-  "/images/deep-clean.webp",
+  "/images/hero-cleaning.webp",
+  "/images/hero-pest.webp",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];

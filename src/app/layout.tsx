@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Cabin } from "next/font/google";
+import { Cabin, Newsreader } from "next/font/google";
 import { PwaProvider } from "@/components/PwaProvider";
 import "./globals.css";
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-newsreader",
+});
 
 const cabin = Cabin({
   subsets: ["latin"],
@@ -87,7 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-NG"
       data-scroll-behavior="smooth"
-      className={`${cabin.variable} h-full antialiased`}
+      className={`${newsreader.variable} ${cabin.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <PwaProvider />

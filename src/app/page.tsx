@@ -16,9 +16,7 @@ import {
   Leaf,
   Mail,
   MapPin,
-  Pause,
   Phone,
-  Play,
   QuoteMark,
   Send,
   ShieldCheck,
@@ -58,23 +56,24 @@ const allServices = [...cleaningServices, ...pestServices];
 
 const heroSlides = [
   {
-    image: "/images/cleaner.webp",
+    image: "/images/hero-cleaning.webp",
     badge: "Serving Lagos · RC 9944776",
     title: (
       <>
         Cleaning &amp;{" "}
-        <span className="whitespace-nowrap text-yellow-accent">pest control</span> in Lagos
+        <span className="font-medium text-yellow-accent">pest control</span> in Lagos
       </>
     ),
     description:
       "Trusted by homes and businesses across Lagos. Safe, reliable and affordable services delivered by certified professionals.",
   },
   {
-    image: "/images/deep-clean.webp",
+    image: "/images/hero-pest.webp",
     badge: "The Touchpoint standard",
     title: (
       <>
-        We sweat the <span className="text-yellow-accent">details</span>, so you don&apos;t have to.
+        We sweat the <span className="font-medium text-yellow-accent">details</span>, so you
+        don&apos;t have to.
       </>
     ),
     description:
@@ -281,8 +280,18 @@ const preferredTimeLabels: Record<string, string> = {
   urgent: "Urgent / ASAP",
 };
 
+const navLinks: [string, string][] = [
+  ["Services", "#services"],
+  ["Results", "#results"],
+  ["How it works", "#how-it-works"],
+  ["Pest guide", "#pest-guide"],
+  ["Areas", "#areas"],
+  ["About", "#about"],
+  ["Contact", "#contact"],
+];
+
 const inputClass =
-  "w-full rounded-xl border border-deep-green/15 bg-[#fbfdf9] px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-leaf-green focus:bg-white focus:ring-4 focus:ring-leaf-green/15";
+  "w-full rounded-xl border border-deep-green/15 bg-white px-4 py-3 text-sm text-deep-green shadow-sm outline-none transition placeholder:text-slate-400 focus:border-leaf-green focus:bg-white focus:ring-4 focus:ring-leaf-green/15";
 
 type FieldProps = {
   label: string;
@@ -309,10 +318,10 @@ function Field({
     <div className={className}>
       <label
         htmlFor={htmlFor}
-        className="block text-xs font-bold uppercase tracking-wide text-deep-green"
+        className="block text-[11px] font-bold uppercase tracking-[0.14em] text-deep-green"
       >
         {label}
-        {required && <span className="ml-1 text-[#c28600]">*</span>}
+        {required && <span className="ml-1 text-[#b98310]">*</span>}
       </label>
       <div className="mt-2">{children}</div>
       {error ? (
@@ -326,10 +335,22 @@ function Field({
   );
 }
 
-function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
+function Eyebrow({
+  children,
+  light = false,
+  className = "",
+}: {
+  children: ReactNode;
+  light?: boolean;
+  className?: string;
+}) {
   return (
-    <span className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-green-ink ${className}`}>
-      <span className="h-px w-6 bg-leaf-green/60" />
+    <span
+      className={`inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] ${
+        light ? "text-yellow-accent" : "text-green-ink"
+      } ${className}`}
+    >
+      <span className={`h-px w-7 ${light ? "bg-yellow-accent/70" : "bg-green-ink/50"}`} />
       {children}
     </span>
   );
@@ -346,7 +367,6 @@ export default function Home() {
   const [showAfter, setShowAfter] = useState(true);
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   const [isHeroHovered, setIsHeroHovered] = useState(false);
-  const [isHeroManuallyPaused, setIsHeroManuallyPaused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [heroCycle, setHeroCycle] = useState(0);
   const [formData, setFormData] = useState({
@@ -363,8 +383,6 @@ export default function Home() {
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success">("idle");
   const [phoneError, setPhoneError] = useState("");
   const [formError, setFormError] = useState("");
-
-  const isHeroPaused = isHeroHovered || isHeroManuallyPaused;
 
   // Respect the visitor's motion preference for the auto-rotating hero.
   useEffect(() => {
@@ -394,14 +412,14 @@ export default function Home() {
     };
   }, []);
 
-  // Auto-rotate the hero, pausing on hover, focus or manual pause.
+  // Auto-rotate the hero, pausing on hover or focus.
   useEffect(() => {
-    if (prefersReducedMotion || isHeroPaused) return;
+    if (prefersReducedMotion || isHeroHovered) return;
     const interval = window.setInterval(() => {
       setCurrentHeroSlide((previous) => (previous + 1) % heroSlides.length);
     }, 6000);
     return () => window.clearInterval(interval);
-  }, [prefersReducedMotion, isHeroPaused, heroCycle]);
+  }, [prefersReducedMotion, isHeroHovered, heroCycle]);
 
   const goToHeroSlide = (index: number) => {
     setCurrentHeroSlide(index);
@@ -480,94 +498,108 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+      {/* Top utility bar */}
+      <div className="hidden bg-forest text-white md:block">
+        <div className="mx-auto flex h-9 max-w-6xl items-center justify-between gap-4 px-6 text-[11px] font-semibold tracking-wide text-white/70">
+          <p className="inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-yellow-accent" />
+            Serving Lagos &amp; surrounding communities · RC 9944776
+          </p>
+          <p className="inline-flex items-center gap-5">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-3 w-3 text-yellow-accent" />
+              Response within 30 minutes
+            </span>
+            <a
+              href={`tel:${PHONE_NUMBER}`}
+              className="inline-flex items-center gap-1.5 font-bold text-white transition hover:text-yellow-accent"
+            >
+              <Phone className="h-3 w-3" />
+              +234 814 978 2306
+            </a>
+          </p>
+        </div>
+      </div>
+
       {/* Header */}
-      <header className="site-header sticky top-0 z-50 border-b border-deep-green/10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <header className="site-header sticky top-0 z-50 border-b bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80">
+        <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <a href="#top" className="flex shrink-0 items-center" aria-label="Touchpoint Cleaning Hub home">
             {/* Logo extracted from the brand business card */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
               alt="The Touchpoint Cleaning Hub Ltd"
-              className="h-11 w-auto sm:h-12"
+              className="h-10 w-auto sm:h-12"
             />
           </a>
 
-          <nav className="hidden items-center gap-5 text-sm font-medium text-deep-green/80 lg:flex xl:gap-7" aria-label="Primary navigation">
-            <a href="#services" className="transition hover:text-green-ink">Services</a>
-            <a href="#results" className="transition hover:text-green-ink">Results</a>
-            <a href="#how-it-works" className="transition hover:text-green-ink">How it works</a>
-            <a href="#pest-guide" className="transition hover:text-green-ink">Pest guide</a>
-            <a href="#areas" className="transition hover:text-green-ink">Areas</a>
-            <a href="#about" className="transition hover:text-green-ink">About</a>
-            <a href="#contact" className="transition hover:text-green-ink">Contact</a>
+          <nav
+            className="hidden items-center gap-5 text-[13px] font-semibold text-deep-green/80 lg:flex xl:gap-7"
+            aria-label="Primary navigation"
+          >
+            {navLinks.map(([label, href]) => (
+              <a key={label} href={href} className="nav-link transition-colors hover:text-deep-green">
+                {label}
+              </a>
+            ))}
           </nav>
 
-          <button
-            type="button"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-deep-green/10 text-deep-green transition hover:bg-mint lg:hidden"
-            aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setIsMobileMenuOpen((open) => !open)}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              aria-hidden="true"
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href="#quote"
+              className="hidden items-center gap-2 rounded-full bg-yellow-accent px-4 py-2.5 text-xs font-bold text-forest shadow-sm transition hover:bg-[#f6cf6b] sm:inline-flex sm:text-sm"
             >
-              {isMobileMenuOpen ? (
-                <path d="m6 6 12 12M18 6 6 18" />
-              ) : (
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              )}
-            </svg>
-          </button>
+              Get a Quote
+              <ArrowUpRight className="hidden h-4 w-4 sm:block" />
+            </a>
 
-          <a
-            href="#quote"
-            className="hidden items-center gap-2 rounded-full bg-yellow-accent px-4 py-2.5 text-xs font-bold text-deep-green shadow-sm transition hover:bg-[#ffdc55] sm:inline-flex sm:text-sm"
-          >
-            Get a Quote
-            <ArrowUpRight className="hidden h-4 w-4 sm:block" />
-          </a>
+            <button
+              type="button"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-deep-green/15 text-deep-green transition hover:bg-mint lg:hidden"
+              aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                {isMobileMenuOpen ? (
+                  <path d="m6 6 12 12M18 6 6 18" />
+                ) : (
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                )}
+              </svg>
+            </button>
+          </div>
         </div>
 
         {isMobileMenuOpen && (
-          <nav
-            id="mobile-navigation"
-            className="mobile-navigation lg:hidden"
-            aria-label="Mobile navigation"
-          >
+          <nav id="mobile-navigation" className="mobile-navigation lg:hidden" aria-label="Mobile navigation">
             <div className="mx-auto max-w-6xl px-4 py-2 sm:px-6">
-              {[
-                ["Services", "#services"],
-                ["Results", "#results"],
-                ["How it works", "#how-it-works"],
-                ["Pest guide", "#pest-guide"],
-                ["Areas", "#areas"],
-                ["About", "#about"],
-                ["Contact", "#contact"],
-              ].map(([label, href]) => (
+              {navLinks.map(([label, href]) => (
                 <a
                   key={label}
                   href={href}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="mobile-navigation-link"
+                  className="flex min-h-[3.5rem] items-center justify-between border-b border-deep-green/10 font-display text-xl font-semibold text-deep-green transition-colors hover:text-green-ink"
                 >
                   {label}
-                  <ArrowUpRight className="h-4 w-4 text-deep-green/45" />
+                  <ArrowUpRight className="h-4 w-4 text-deep-green/40" />
                 </a>
               ))}
               <a
                 href="#quote"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-yellow-accent px-4 py-3 text-sm font-bold text-deep-green"
+                className="mt-4 mb-2 flex items-center justify-center gap-2 rounded-xl bg-yellow-accent px-4 py-3.5 text-sm font-bold text-forest"
               >
                 Get a quote
                 <ArrowUpRight className="h-4 w-4" />
@@ -577,12 +609,12 @@ export default function Home() {
         )}
       </header>
 
-      {/* Hero — carousel with auto-rotating slides */}
+      {/* Hero — landscape carousel frame with centered content */}
       <section
         id="top"
         aria-roledescription="carousel"
         aria-label="Touchpoint highlights"
-        className="hero relative isolate overflow-hidden bg-forest"
+        className="relative isolate overflow-hidden bg-forest"
         onMouseEnter={() => setIsHeroHovered(true)}
         onMouseLeave={() => setIsHeroHovered(false)}
         onFocus={() => setIsHeroHovered(true)}
@@ -592,263 +624,262 @@ export default function Home() {
           }
         }}
       >
-        <div className="absolute inset-0 -z-20">
-          {heroSlides.map((slide, index) => (
-            <img
-              key={slide.image}
-              src={slide.image}
-              alt=""
+        <div className="relative isolate flex min-h-[calc(100svh-4.5625rem)] flex-col overflow-hidden bg-forest md:block md:min-h-[calc(100svh-6.8125rem)]">
+          <div className="relative h-[clamp(10rem,28svh,16rem)] w-full shrink-0 overflow-hidden bg-forest md:absolute md:inset-0 md:h-full md:max-h-none">
+            {heroSlides.map((slide, index) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={slide.image}
+                src={slide.image}
+                alt=""
+                aria-hidden="true"
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
+                draggable={false}
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-1000 ease-out ${
+                  index === currentHeroSlide ? "scale-100 opacity-100" : "scale-105 opacity-0"
+                }`}
+              />
+            ))}
+            <div
               aria-hidden="true"
-              loading={index === 0 ? "eager" : "lazy"}
-              fetchPriority={index === 0 ? "high" : "auto"}
-              draggable={false}
-              className={`absolute inset-0 h-full w-full object-cover object-[70%_center] transition-all duration-1000 ease-out sm:object-[60%_center] ${
-                index === currentHeroSlide ? "scale-100 opacity-100" : "scale-105 opacity-0"
-              }`}
+              className="absolute inset-0 bg-gradient-to-t from-forest via-forest/15 to-forest/25 md:hidden"
             />
-          ))}
-        </div>
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-[#03251f]/95 via-[#03251f]/60 to-[#03251f]/30"
-        />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-forest/25 sm:bg-transparent" />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 hidden bg-[radial-gradient(ellipse_at_center,rgba(11,42,33,0.78)_0%,rgba(11,42,33,0.52)_55%,rgba(11,42,33,0.28)_100%)] md:block"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 hidden bg-gradient-to-t from-forest/70 via-transparent to-forest/35 md:block"
+            />
+          </div>
 
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
-          <div className="max-w-3xl">
-            <div key={currentHeroSlide} aria-live={isHeroPaused ? "polite" : "off"}>
-              <span className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur sm:px-4 sm:text-[11px]">
-                <span className="h-2 w-2 rounded-full bg-yellow-accent" />
-                {heroSlides[currentHeroSlide].badge}
-              </span>
-
-              <h1 className="animate-rise anim-1 mt-5 text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-white drop-shadow-sm sm:mt-6 sm:text-[clamp(2.5rem,5vw,4rem)] sm:leading-[1.08]">
-                {heroSlides[currentHeroSlide].title}
-              </h1>
-
-              <p className="animate-rise anim-2 mt-4 max-w-2xl text-sm leading-relaxed text-white/90 sm:mt-5 sm:text-base lg:text-lg">
-                {heroSlides[currentHeroSlide].description}
-              </p>
-
-              <div className="animate-rise anim-3 mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
-                <a
-                  href="#quote"
-                  className="btn-primary group inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white sm:px-7 sm:py-4 sm:text-base"
-                >
-                  Get a free quote
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </a>
-                <a
-                  href={`tel:${PHONE_NUMBER}`}
-                  className="btn-secondary inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white sm:px-7 sm:py-4 sm:text-base"
-                >
-                  <Phone className="h-4 w-4" />
-                  Call now
-                </a>
-              </div>
-
-              <p className="animate-rise anim-3 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-white/85 sm:mt-6 sm:gap-x-5">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle className="h-3.5 w-3.5 text-yellow-accent sm:h-4 sm:w-4" />
-                  Free, no-obligation quotes
+          <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-3 pb-20 text-center sm:px-8 sm:pt-5 sm:pb-24 md:py-10 lg:py-12">
+            <div className="w-full max-w-4xl">
+              <div key={currentHeroSlide} aria-live={isHeroHovered ? "polite" : "off"}>
+                <span className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md sm:text-[11px]">
+                  <span className="h-2 w-2 rounded-full bg-yellow-accent" />
+                  {heroSlides[currentHeroSlide].badge}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-yellow-accent sm:h-4 sm:w-4" />
-                  Response within 30 minutes
-                </span>
-              </p>
-            </div>
 
-            {/* Carousel controls */}
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1" role="group" aria-label="Choose a hero slide">
-                {heroSlides.map((slide, index) => (
-                  <button
-                    key={slide.image}
-                    type="button"
-                    onClick={() => goToHeroSlide(index)}
-                    aria-label={`Show slide ${index + 1} of ${heroSlides.length}`}
-                    aria-current={index === currentHeroSlide ? "true" : undefined}
-                    className="group grid h-8 w-8 place-items-center rounded-full"
+                <h1 className="animate-rise anim-1 mx-auto mt-2.5 font-display text-[clamp(2rem,min(8.4vw,10svh),4.5rem)] font-semibold leading-[1.03] tracking-[-0.02em] text-white text-balance sm:mt-5">
+                  {heroSlides[currentHeroSlide].title}
+                </h1>
+
+                <p className="animate-rise anim-2 mx-auto mt-2 max-w-xl text-[13px] leading-snug text-white/80 sm:mt-4 sm:text-base sm:leading-relaxed lg:mt-5 lg:text-lg">
+                  {heroSlides[currentHeroSlide].description}
+                </p>
+
+                <div className="animate-rise anim-3 mx-auto mt-3 flex w-full max-w-sm gap-2 sm:mt-7 sm:w-auto sm:max-w-none sm:justify-center sm:gap-3">
+                  <a
+                    href="#quote"
+                    className="group inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-yellow-accent px-3 py-2.5 text-[13px] font-bold text-forest shadow-[0_14px_28px_-12px_rgba(240,193,75,0.65)] transition hover:-translate-y-0.5 hover:bg-[#f6cf6b] sm:flex-none sm:gap-2 sm:px-7 sm:py-4 sm:text-base"
                   >
-                    <span
-                      className={`block h-2 rounded-full transition-all duration-300 ${
-                        index === currentHeroSlide
-                          ? "w-7 bg-yellow-accent"
-                          : "w-2 bg-white/40 group-hover:bg-white/70"
-                      }`}
-                    />
-                  </button>
-                ))}
+                    Get a free quote
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </a>
+                  <a
+                    href={`tel:${PHONE_NUMBER}`}
+                    className="btn-secondary inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-[13px] font-bold text-white sm:flex-none sm:gap-2 sm:px-7 sm:py-4 sm:text-base"
+                  >
+                    <Phone className="h-4 w-4" />
+                    Call now
+                  </a>
+                </div>
+
+                <p className="animate-rise anim-3 mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-white/80 sm:mt-5 sm:gap-x-5 sm:gap-y-1.5 sm:text-xs">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle className="h-3 w-3 text-yellow-accent sm:h-4 sm:w-4" />
+                    Free, no-obligation quotes
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="h-3 w-3 text-yellow-accent sm:h-4 sm:w-4" />
+                    Response within 30 minutes
+                  </span>
+                </p>
               </div>
 
-              <span className="text-[11px] font-semibold tracking-[0.18em] text-white/55">
-                {String(currentHeroSlide + 1).padStart(2, "0")} / {String(heroSlides.length).padStart(2, "0")}
-              </span>
+              {/* Carousel controls */}
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-3 sm:mt-6">
+                <div className="flex items-center gap-1" role="group" aria-label="Choose a hero slide">
+                  {heroSlides.map((slide, index) => (
+                    <button
+                      key={slide.image}
+                      type="button"
+                      onClick={() => goToHeroSlide(index)}
+                      aria-label={`Show slide ${index + 1} of ${heroSlides.length}`}
+                      aria-current={index === currentHeroSlide ? "true" : undefined}
+                      className="group grid h-10 w-10 place-items-center rounded-full"
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all duration-300 ${
+                          index === currentHeroSlide
+                            ? "w-7 bg-yellow-accent"
+                            : "w-2 bg-white/40 group-hover:bg-white/70"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
 
-              {!prefersReducedMotion && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isHeroManuallyPaused) {
-                      setIsHeroManuallyPaused(false);
-                      setIsHeroHovered(false);
-                    } else {
-                      setIsHeroManuallyPaused(true);
-                    }
-                  }}
-                  aria-pressed={isHeroManuallyPaused}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 text-[11px] font-semibold text-white backdrop-blur transition hover:bg-white/20"
-                >
-                  {isHeroManuallyPaused ? (
-                    <Play className="h-3 w-3" />
-                  ) : (
-                    <Pause className="h-3 w-3" />
-                  )}
-                  {isHeroManuallyPaused ? "Play" : "Pause"}
-                </button>
-              )}
+                <span className="text-[11px] font-semibold tabular-nums tracking-[0.18em] text-white/55">
+                  {String(currentHeroSlide + 1).padStart(2, "0")} / {String(heroSlides.length).padStart(2, "0")}
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Services marquee */}
-      <section aria-label="Services at a glance" className="overflow-hidden border-b border-deep-green/10 bg-white py-5">
-        <div className="relative">
-          <div aria-hidden="true" className="marquee-fade pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent" />
-          <div aria-hidden="true" className="marquee-fade pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent" />
-          <div className="marquee-track animate-scroll flex w-max items-center" aria-hidden="true">
-            {[0, 1].map((group) => (
-              <div key={group} className="marquee-group flex shrink-0 items-center">
-                {allServices.map((service) => (
-                  <span key={`${group}-${service}`} className="flex items-center">
-                    <span className="whitespace-nowrap px-5 text-sm font-semibold text-deep-green">{service}</span>
-                    <span className="h-1 w-1 shrink-0 rounded-full bg-yellow-accent" />
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
+      <section
+        aria-label="Services at a glance"
+        className="marquee relative overflow-hidden border-y border-forest/10 bg-yellow-accent py-3.5"
+      >
+        <div className="animate-marquee flex w-max items-center" aria-hidden="true">
+          {[0, 1].map((group) => (
+            <div key={group} className="flex shrink-0 items-center">
+              {allServices.map((service) => (
+                <span
+                  key={`${group}-${service}`}
+                  className="flex items-center gap-5 whitespace-nowrap px-5 text-[13px] font-bold uppercase tracking-[0.1em] text-forest"
+                >
+                  {service}
+                  <Sparkle className="h-3.5 w-3.5 shrink-0 text-forest/60" />
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
         <p className="sr-only">Services include {allServices.join(", ")}.</p>
       </section>
 
       {/* Trust strip */}
-      <section className="border-b border-deep-green/10 bg-gradient-to-b from-white to-mint">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-4">
-          {trustItems.map((item) => {
-            const TrustIcon = item.icon;
-            return (
-              <div key={item.label} className="group flex items-center justify-center gap-4 px-3 text-center md:border-r md:border-deep-green/10 md:last:border-r-0">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-pale-lime to-leaf-green/20 text-deep-green shadow-md transition group-hover:-translate-y-0.5 group-hover:shadow-lg">
-                  <TrustIcon className="h-6 w-6" />
-                </span>
-                <span className="text-left">
-                  <span className="block text-sm font-bold text-deep-green">{item.label}</span>
-                  <span className="block text-xs text-slate-500">{item.caption}</span>
-                </span>
-              </div>
-            );
-          })}
+      <section aria-label="Why Lagos trusts Touchpoint" className="border-b border-deep-green/10 bg-background py-8 sm:py-10">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid grid-cols-2 gap-px overflow-hidden bg-deep-green/10 md:grid-cols-4">
+            {trustItems.map((item) => {
+              const TrustIcon = item.icon;
+              return (
+                <div key={item.label} className="flex items-center gap-3.5 bg-background px-4 py-5 sm:px-5 sm:py-6">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-pale-lime text-green-ink">
+                    <TrustIcon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display text-[15px] font-semibold leading-tight text-deep-green sm:text-base">
+                      {item.label}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-slate-500">{item.caption}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Services */}
-      <section id="services" className="scroll-mt-24 bg-gradient-to-b from-white via-mint/40 to-white py-24 sm:py-32">
+      <section id="services" className="scroll-mt-24 bg-background py-20 sm:py-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <Eyebrow>What we do</Eyebrow>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-deep-green sm:text-4xl">
-              Services built around your space
-            </h2>
-            <p className="mt-4 text-slate-600">
-              From a quick refresh to a full deep clean or a complete pest treatment, we
-              tailor every job to your property.
-            </p>
-          </Reveal>
+          <div className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
+            <Reveal>
+              <Eyebrow>What we do</Eyebrow>
+              <h2 className="mt-4 max-w-xl font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] text-deep-green sm:text-5xl">
+                Services built around <span className="text-green-ink">your space</span>
+              </h2>
+            </Reveal>
+            <Reveal>
+              <p className="max-w-md text-sm leading-relaxed text-slate-600 sm:text-base lg:justify-self-end lg:pb-1">
+                From a quick refresh to a full deep clean or a complete pest treatment, we
+                tailor every job to your property.
+              </p>
+            </Reveal>
+          </div>
 
-          <div className="mt-16 grid gap-8 lg:grid-cols-2">
-            <Reveal className="reveal-left group glass-card relative flex h-full flex-col overflow-hidden rounded-[1.75rem] p-7 transition-all duration-300 sm:p-9">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-2 -top-6 z-0 text-[7rem] font-extrabold leading-none text-deep-green/5"
-              >
-                01
-              </span>
-              <div className="relative z-10 flex h-full flex-col">
-                <div className="flex items-start justify-between gap-4">
-                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-pale-lime text-deep-green transition group-hover:bg-green-ink group-hover:text-white">
-                    <SprayBottle className="h-6 w-6" />
-                  </span>
-                  <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-deep-green shadow-sm">
-                    Homes &amp; offices
-                  </span>
+          <div className="mt-12 grid gap-5 lg:grid-cols-2">
+            <Reveal className="reveal-left h-full">
+              <article className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-forest p-7 text-white sm:p-9">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-leaf-green/20 blur-3xl"
+                />
+                <div className="relative flex h-full flex-col">
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/10 bg-white/10 text-lime-bright transition duration-300 group-hover:bg-yellow-accent group-hover:text-forest">
+                      <SprayBottle className="h-6 w-6" />
+                    </span>
+                    <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-pale-lime/85">
+                      Homes &amp; offices
+                    </span>
+                  </div>
+                  <p className="mt-7 font-display text-sm text-lime-bright">01 — Cleaning</p>
+                  <h3 className="mt-1 font-display text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+                    Cleaning services
+                  </h3>
+                  <p className="mt-3 max-w-md text-sm leading-relaxed text-pale-lime/75">
+                    A spotless space, handled with care and attention to detail.
+                  </p>
+                  <ul className="mt-7 grid flex-1 content-start gap-x-6 gap-y-3 border-t border-white/10 pt-6 sm:grid-cols-2">
+                    {cleaningServices.map((service) => (
+                      <li key={service} className="flex items-start gap-2.5 text-sm text-white/85">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-lime-bright" />
+                        {service}
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => chooseService("cleaning")}
+                    className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-yellow-accent px-5 py-3 text-sm font-bold text-forest transition hover:bg-[#f6cf6b]"
+                  >
+                    Request a cleaning quote
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </button>
                 </div>
-                <h3 className="mt-6 text-2xl font-extrabold tracking-tight text-deep-green">
-                  Cleaning Services
-                </h3>
-                <p className="mt-2 text-sm text-slate-600">
-                  A spotless space, handled with care and attention to detail.
-                </p>
-                <ul className="mt-6 grid flex-1 gap-3 sm:grid-cols-2">
-                  {cleaningServices.map((service) => (
-                    <li key={service} className="flex items-start gap-2 text-sm text-slate-700">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-ink" />
-                      {service}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => chooseService("cleaning")}
-                  className="mt-8 inline-flex items-center gap-2 self-start rounded-full border border-deep-green/15 bg-white px-5 py-2.5 text-sm font-bold text-deep-green shadow-sm transition hover:border-deep-green hover:bg-deep-green hover:text-white"
-                >
-                  Request a cleaning quote
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </button>
-              </div>
+              </article>
             </Reveal>
 
-            <Reveal className="reveal-right group glass-card relative flex h-full flex-col overflow-hidden rounded-[1.75rem] p-7 transition-all duration-300 sm:p-9">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-2 -top-6 z-0 text-[7rem] font-extrabold leading-none text-deep-green/5"
-              >
-                02
-              </span>
-              <div className="relative z-10 flex h-full flex-col">
-                <div className="flex items-start justify-between gap-4">
-                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-pale-lime text-deep-green transition group-hover:bg-green-ink group-hover:text-white">
-                    <Bug className="h-6 w-6" />
-                  </span>
-                  <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-deep-green shadow-sm">
-                    Safe &amp; effective
-                  </span>
+            <Reveal className="reveal-right h-full">
+              <article className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-deep-green/10 bg-pale-lime p-7 text-deep-green sm:p-9">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-white/50 blur-3xl"
+                />
+                <div className="relative flex h-full flex-col">
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-green-ink shadow-sm transition duration-300 group-hover:bg-deep-green group-hover:text-yellow-accent">
+                      <Bug className="h-6 w-6" />
+                    </span>
+                    <span className="rounded-full bg-white/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-green-ink">
+                      Safe &amp; effective
+                    </span>
+                  </div>
+                  <p className="mt-7 font-display text-sm text-green-ink">02 — Pest control</p>
+                  <h3 className="mt-1 font-display text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+                    Pest control services
+                  </h3>
+                  <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+                    Targeted treatments that protect your family, pets and property.
+                  </p>
+                  <ul className="mt-7 grid flex-1 content-start gap-x-6 gap-y-3 border-t border-deep-green/10 pt-6 sm:grid-cols-2">
+                    {pestServices.map((service) => (
+                      <li key={service} className="flex items-start gap-2.5 text-sm text-slate-700">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-ink" />
+                        {service}
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => chooseService("pest")}
+                    className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-deep-green px-5 py-3 text-sm font-bold text-white transition hover:bg-forest"
+                  >
+                    Request a pest control quote
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </button>
                 </div>
-                <h3 className="mt-6 text-2xl font-extrabold tracking-tight text-deep-green">
-                  Pest Control Services
-                </h3>
-                <p className="mt-2 text-sm text-slate-600">
-                  Targeted treatments that protect your family, pets and property.
-                </p>
-                <ul className="mt-6 grid flex-1 gap-3 sm:grid-cols-2">
-                  {pestServices.map((service) => (
-                    <li key={service} className="flex items-start gap-2 text-sm text-slate-700">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-ink" />
-                      {service}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => chooseService("pest")}
-                  className="mt-8 inline-flex items-center gap-2 self-start rounded-full border border-deep-green/15 bg-white px-5 py-2.5 text-sm font-bold text-deep-green shadow-sm transition hover:border-deep-green hover:bg-deep-green hover:text-white"
-                >
-                  Request a pest control quote
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </button>
-              </div>
+              </article>
             </Reveal>
           </div>
         </div>
@@ -856,328 +887,293 @@ export default function Home() {
 
       {/* Before & after results */}
       {results.length > 0 && (
-      <section id="results" className="relative scroll-mt-24 overflow-hidden bg-forest py-20 text-white sm:py-24">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-leaf-green/15 blur-3xl" />
-          <div className="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-yellow-accent/10 blur-3xl" />
-        </div>
-
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-yellow-accent">
-              <span className="h-px w-6 bg-yellow-accent/70" />
-              Before &amp; after
-            </span>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Real spaces, real results
-            </h2>
-            <p className="mt-4 text-pale-lime/75">
-              No filters and no stock photos — just a few of the spaces we&apos;ve cleaned
-              across Lagos. Switch between Before and After to compare.
-            </p>
-          </Reveal>
-
-          <div
-            className="mb-5 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 lg:hidden"
-            role="group"
-            aria-label="Choose a result to compare"
-          >
-            {results.map((result, index) => (
-              <button
-                key={result.id}
-                type="button"
-                onClick={() => {
-                  setActiveResult(index);
-                  setShowAfter(true);
-                }}
-                aria-pressed={index === activeResult}
-                className={`min-w-[170px] snap-start rounded-xl border px-3 py-2.5 text-left transition ${
-                  index === activeResult
-                    ? "border-pale-lime bg-pale-lime text-deep-green"
-                    : "border-white/15 bg-white/5 text-white hover:bg-white/10"
-                }`}
-              >
-                <span className="block truncate text-xs font-bold">{result.title}</span>
-                <span className={`mt-0.5 block text-[10px] ${index === activeResult ? "text-deep-green/65" : "text-white/60"}`}>
-                  {result.tag} · {result.location}
-                </span>
-              </button>
-            ))}
+        <section id="results" className="relative scroll-mt-24 overflow-hidden bg-forest py-20 text-white sm:py-28">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-leaf-green/15 blur-3xl" />
+            <div className="absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-yellow-accent/10 blur-3xl" />
           </div>
 
-          <div className="mt-5 grid gap-6 lg:mt-12 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-            <Reveal className="reveal-scale overflow-hidden rounded-[1.75rem] border border-white/15 bg-deep-green shadow-2xl shadow-black/30">
-              <div className="relative aspect-[4/3] bg-deep-green md:hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={showAfter ? results[activeResult].after : results[activeResult].before}
-                  alt={`${showAfter ? "After" : "Before"}: ${results[activeResult].title}`}
-                  className="absolute inset-0 h-full w-full object-contain"
-                />
-                <span className="absolute left-3 top-3 rounded-full bg-forest/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                  {results[activeResult].tag}
-                </span>
-                <div
-                  role="group"
-                  aria-label="Compare before and after"
-                  className="absolute right-3 top-3 flex rounded-full bg-forest/90 p-1 shadow-lg"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setShowAfter(false)}
-                    aria-pressed={!showAfter}
-                    className={`min-h-10 rounded-full px-3 text-[11px] font-bold uppercase tracking-wider transition ${
-                      showAfter ? "text-white/75" : "bg-white text-deep-green"
-                    }`}
-                  >
-                    Before
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowAfter(true)}
-                    aria-pressed={showAfter}
-                    className={`min-h-10 rounded-full px-3 text-[11px] font-bold uppercase tracking-wider transition ${
-                      showAfter ? "bg-white text-deep-green" : "text-white/75"
-                    }`}
-                  >
-                    After
-                  </button>
-                </div>
-              </div>
+          <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+              <Reveal>
+                <Eyebrow light>Before &amp; after</Eyebrow>
+                <h2 className="mt-4 max-w-xl font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] sm:text-5xl">
+                  Real spaces, <span className="text-yellow-accent">real results</span>
+                </h2>
+              </Reveal>
+              <Reveal>
+                <p className="max-w-md text-sm leading-relaxed text-pale-lime/70 sm:text-base lg:justify-self-end">
+                  No filters and no stock photos — just a few of the spaces we&apos;ve cleaned
+                  across Lagos. Switch between Before and After to compare.
+                </p>
+              </Reveal>
+            </div>
 
-              <div className="bg-deep-green p-4 md:hidden">
-                <p className="text-base font-extrabold text-white">{results[activeResult].title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-pale-lime/80">{results[activeResult].note}</p>
-              </div>
+            <div className="mt-10 grid gap-6 lg:mt-14 lg:grid-cols-[1.35fr_1fr] lg:items-start">
+              <Reveal className="reveal-scale">
+                <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-forest-soft shadow-2xl shadow-black/30">
+                  <div className="relative aspect-[4/3]">
+                    <span className="absolute left-3 top-3 z-10 rounded-full bg-black/55 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur sm:left-4 sm:top-4 sm:text-[11px]">
+                      {results[activeResult].tag}
+                    </span>
 
-              <div className="relative hidden aspect-[4/3] bg-mint md:block">
-                {results.map((result, index) =>
-                  index === activeResult ? (
-                    <div key={result.id} className="absolute inset-0">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={showAfter ? result.after : result.before}
-                        alt={`${showAfter ? "After" : "Before"}: ${result.title}`}
-                        className="absolute inset-0 h-full w-full object-contain"
-                      />
-                    </div>
-                  ) : null,
-                )}
-
-                <span className="absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur sm:left-4 sm:top-4">
-                  {results[activeResult].tag}
-                </span>
-
-                <div
-                  role="group"
-                  aria-label="Compare before and after"
-                  className="absolute right-3 top-3 flex rounded-full bg-black/55 p-1 backdrop-blur sm:right-4 sm:top-4"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setShowAfter(false)}
-                    aria-pressed={!showAfter}
-                    className={`rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
-                      showAfter ? "text-white/75 hover:text-white" : "bg-white text-deep-green"
-                    }`}
-                  >
-                    Before
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowAfter(true)}
-                    aria-pressed={showAfter}
-                    className={`rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
-                      showAfter ? "bg-white text-deep-green" : "text-white/75 hover:text-white"
-                    }`}
-                  >
-                    After
-                  </button>
-                </div>
-
-                <div
-                  aria-live="polite"
-                  className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 pt-20 sm:p-6 sm:pt-24"
-                >
-                  <p className="text-lg font-extrabold sm:text-xl">{results[activeResult].title}</p>
-                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">
-                    {results[activeResult].note}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal className="flex flex-col gap-4">
-              <div className="hidden rounded-[1.5rem] border border-deep-green/10 bg-white p-3 shadow-xl shadow-black/20 lg:block">
-                <div
-                  role="group"
-                  aria-label="Select a project"
-                  className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible"
-                >
-                  {results.map((result, index) => (
-                    <button
-                      key={result.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveResult(index);
-                        setShowAfter(true);
-                      }}
-                      aria-pressed={index === activeResult}
-                      className={`flex min-w-[210px] shrink-0 items-center gap-3 rounded-xl p-2.5 text-left transition lg:min-w-0 lg:w-full ${
-                        index === activeResult ? "bg-pale-lime" : "hover:bg-mint"
-                      }`}
+                    <div
+                      role="group"
+                      aria-label="Compare before and after"
+                      className="absolute right-3 top-3 z-10 flex rounded-full border border-white/10 bg-black/55 p-1 backdrop-blur sm:right-4 sm:top-4"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={result.thumb}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="h-12 w-12 shrink-0 rounded-lg object-cover lg:h-14 lg:w-16"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-deep-green">
-                          {result.title}
-                        </span>
-                        <span className="block text-xs text-slate-500">
-                          {result.tag} · {result.location}
-                        </span>
-                      </span>
-                      <ArrowRight
-                        className={`h-4 w-4 shrink-0 transition ${
-                          index === activeResult ? "text-green-ink" : "text-deep-green/30"
+                      <button
+                        type="button"
+                        onClick={() => setShowAfter(false)}
+                        aria-pressed={!showAfter}
+                        className={`rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
+                          showAfter ? "text-white/75 hover:text-white" : "bg-white text-deep-green"
                         }`}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
+                      >
+                        Before
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowAfter(true)}
+                        aria-pressed={showAfter}
+                        className={`rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
+                          showAfter ? "bg-white text-deep-green" : "text-white/75 hover:text-white"
+                        }`}
+                      >
+                        After
+                      </button>
+                    </div>
 
-              <div className="rounded-[1.5rem] border border-white/15 bg-white/5 p-5">
-                <div className="flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/team/equipment.webp"
-                    alt="Professional STIHL fogging equipment"
-                    loading="lazy"
-                    decoding="async"
-                    className="h-16 w-16 shrink-0 rounded-xl object-cover"
-                  />
-                  <div>
-                    <p className="text-sm font-bold text-white">Professional-grade equipment</p>
-                    <p className="mt-1 text-xs leading-relaxed text-pale-lime/75">
-                      STIHL foggers and NAFDAC-approved products on every job.
-                    </p>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      key={showAfter ? "after" : "before"}
+                      src={showAfter ? results[activeResult].after : results[activeResult].before}
+                      alt={`${showAfter ? "After" : "Before"}: ${results[activeResult].title}`}
+                      className="animate-fade absolute inset-0 h-full w-full object-contain"
+                    />
+
+                    <div
+                      aria-live="polite"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 pt-20 sm:p-6 sm:pt-24"
+                    >
+                      <p className="font-display text-xl font-semibold sm:text-2xl">
+                        {results[activeResult].title}
+                      </p>
+                      <p className="mt-1 max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">
+                        {results[activeResult].note}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <a
-                  href="#quote"
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-accent px-5 py-3 text-sm font-bold text-forest transition hover:bg-[#ffdc55]"
-                >
-                  Get a free quote
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-            </Reveal>
+              </Reveal>
+
+              <Reveal className="flex flex-col gap-4">
+                <div className="rounded-[1.5rem] border border-deep-green/10 bg-white p-3 shadow-xl shadow-black/20">
+                  <div
+                    role="group"
+                    aria-label="Select a project"
+                    className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible"
+                  >
+                    {results.map((result, index) => (
+                      <button
+                        key={result.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveResult(index);
+                          setShowAfter(true);
+                        }}
+                        aria-pressed={index === activeResult}
+                        className={`flex min-w-[220px] shrink-0 items-center gap-3 rounded-2xl p-2.5 text-left transition lg:w-full lg:min-w-0 ${
+                          index === activeResult ? "bg-pale-lime" : "hover:bg-mint"
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={result.thumb}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="h-12 w-14 shrink-0 rounded-xl object-cover lg:h-14 lg:w-16"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-bold text-deep-green">
+                            {result.title}
+                          </span>
+                          <span className="mt-0.5 block truncate text-xs text-slate-500">
+                            {result.tag} · {result.location}
+                          </span>
+                        </span>
+                        <ArrowRight
+                          className={`h-4 w-4 shrink-0 transition ${
+                            index === activeResult ? "text-green-ink" : "text-deep-green/30"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.06] p-5">
+                  <div className="flex items-center gap-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/team/equipment.webp"
+                      alt="Professional STIHL fogging equipment"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-16 w-16 shrink-0 rounded-2xl object-cover"
+                    />
+                    <div>
+                      <p className="text-sm font-bold text-white">Professional-grade equipment</p>
+                      <p className="mt-1 text-xs leading-relaxed text-pale-lime/75">
+                        STIHL foggers and NAFDAC-approved products on every job.
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href="#quote"
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-accent px-5 py-3 text-sm font-bold text-forest transition hover:bg-[#f6cf6b]"
+                  >
+                    Get a free quote
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       )}
 
       {/* How it works */}
-      <section id="how-it-works" className="relative scroll-mt-24 overflow-hidden bg-mint py-20 sm:py-24">
+      <section id="how-it-works" className="relative scroll-mt-24 overflow-hidden bg-mint py-20 sm:py-28">
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 opacity-40" />
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <Eyebrow>Simple process</Eyebrow>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-deep-green sm:text-4xl">
-              How it works
-            </h2>
-            <p className="mt-4 text-slate-600">Three easy steps from first contact to a spotless space.</p>
-          </Reveal>
+          <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+            <Reveal>
+              <Eyebrow>Simple process</Eyebrow>
+              <h2 className="mt-4 max-w-md font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] text-deep-green sm:text-5xl">
+                Three easy steps to a <span className="text-green-ink">spotless space</span>
+              </h2>
+              <p className="mt-4 max-w-sm text-base leading-relaxed text-slate-600">
+                From first contact to the final walkthrough — simple, clear and on time.
+              </p>
+              <a
+                href="#quote"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-deep-green underline decoration-yellow-accent decoration-2 underline-offset-4 transition hover:text-green-ink"
+              >
+                Start your quote
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </Reveal>
 
-          <div className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-            <div aria-hidden="true" className="absolute left-[18%] right-[18%] top-9 hidden border-t-2 border-dashed border-leaf-green/30 md:block" />
-            {steps.map((step) => {
-              const StepIcon = step.icon;
-              return (
-                <Reveal key={step.number} className="relative text-center">
-                  <div className="relative mx-auto grid h-18 w-18 place-items-center rounded-2xl border border-leaf-green/20 bg-white text-deep-green shadow-sm">
-                    <StepIcon className="h-7 w-7" />
-                    <span className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-deep-green text-[11px] font-bold text-white">
-                      {step.number}
-                    </span>
-                  </div>
-                  <h3 className="mt-6 text-lg font-extrabold text-deep-green">{step.title}</h3>
-                  <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-600">{step.text}</p>
-                </Reveal>
-              );
-            })}
+            <div>
+              {steps.map((step) => {
+                const StepIcon = step.icon;
+                return (
+                  <Reveal key={step.number}>
+                    <div className="group grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 border-t border-deep-green/15 py-6 last:border-b sm:grid-cols-[auto_auto_1fr] sm:items-start sm:gap-x-6 sm:py-7">
+                      <span className="font-display text-4xl font-medium leading-none tracking-[-0.01em] tabular-nums text-green-ink/60 sm:text-5xl">
+                        {step.number}
+                      </span>
+                      <span className="hidden h-12 w-12 place-items-center rounded-2xl bg-white text-deep-green shadow-sm ring-1 ring-deep-green/10 transition group-hover:-translate-y-0.5 group-hover:ring-green-ink/25 sm:grid">
+                        <StepIcon className="h-5 w-5" />
+                      </span>
+                      <div className="col-span-2 sm:col-span-1">
+                        <h3 className="font-display text-xl font-semibold text-deep-green sm:text-2xl">
+                          {step.title}
+                        </h3>
+                        <p className="mt-1.5 max-w-md text-sm leading-relaxed text-slate-600">
+                          {step.text}
+                        </p>
+                      </div>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
       {/* Pest education */}
-      <section id="pest-guide" className="scroll-mt-24 bg-white py-20 sm:py-24">
+      <section id="pest-guide" className="scroll-mt-24 bg-background py-20 sm:py-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal className="max-w-2xl">
-            <Eyebrow>Pest awareness</Eyebrow>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-deep-green sm:text-4xl">
-              A clean space is your first line of defence
-            </h2>
-            <p className="mt-4 leading-relaxed text-slate-600">
-              Pests don&apos;t just appear — they come looking for food, water and shelter.
-              Everyday cleaning removes all three. Here&apos;s what to know before you need a treatment.
-            </p>
-          </Reveal>
+          <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+            <Reveal>
+              <Eyebrow>Pest awareness</Eyebrow>
+              <h2 className="mt-4 max-w-xl font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] text-deep-green sm:text-5xl">
+                A clean space is your{" "}
+                <span className="text-green-ink">first line of defence</span>
+              </h2>
+            </Reveal>
+            <Reveal>
+              <p className="max-w-md text-sm leading-relaxed text-slate-600 sm:text-base lg:justify-self-end">
+                Pests don&apos;t just appear — they come looking for food, water and shelter.
+                Everyday cleaning removes all three. Here&apos;s what to know before you need a
+                treatment.
+              </p>
+            </Reveal>
+          </div>
 
-          <Reveal className="mt-10">
-            <h3 className="text-lg font-extrabold text-deep-green">Why it matters</h3>
-            <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <Reveal className="mt-12">
+            <h3 className="font-display text-2xl font-semibold text-deep-green">Why it matters</h3>
+            <div className="mt-5 grid gap-px overflow-hidden rounded-[1.75rem] bg-deep-green/10 md:grid-cols-3">
               {pestRisks.map((risk) => {
                 const RiskIcon = risk.icon;
                 return (
-                  <div key={risk.title} className="rounded-2xl border border-deep-green/10 bg-mint p-5">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-deep-green shadow-sm">
+                  <div key={risk.title} className="bg-mint p-6 sm:p-7">
+                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-green-ink shadow-sm ring-1 ring-deep-green/5">
                       <RiskIcon className="h-5 w-5" />
                     </span>
-                    <h4 className="mt-4 text-sm font-extrabold text-deep-green">{risk.title}</h4>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{risk.text}</p>
+                    <h4 className="mt-5 text-base font-extrabold tracking-tight text-deep-green">
+                      {risk.title}
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{risk.text}</p>
                   </div>
                 );
               })}
             </div>
           </Reveal>
 
-          <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-14">
-            <Reveal className="space-y-4">
-              {cleanlinessPillars.map((pillar) => {
-                const PillarIcon = pillar.icon;
-                return (
-                  <div key={pillar.title} className="flex gap-4 rounded-2xl border border-deep-green/10 bg-[#fbfdf9] p-5">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-pale-lime text-deep-green">
-                      <PillarIcon className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <h3 className="text-base font-extrabold text-deep-green">{pillar.title}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-600">{pillar.text}</p>
+          <div className="mt-14 grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
+            <Reveal>
+              <h3 className="font-display text-2xl font-semibold text-deep-green">
+                How to keep pests out
+              </h3>
+              <div className="mt-5">
+                {cleanlinessPillars.map((pillar) => {
+                  const PillarIcon = pillar.icon;
+                  return (
+                    <div
+                      key={pillar.title}
+                      className="flex gap-4 border-t border-deep-green/10 py-5 first:border-t-0 first:pt-0"
+                    >
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-pale-lime text-green-ink">
+                        <PillarIcon className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <h4 className="text-base font-extrabold text-deep-green">{pillar.title}</h4>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-600">{pillar.text}</p>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </Reveal>
 
             <Reveal>
-              <h3 className="text-lg font-extrabold text-deep-green">Common pests in Lagos</h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <h3 className="font-display text-2xl font-semibold text-deep-green">
+                Common pests in Lagos
+              </h3>
+              <p className="mt-1 text-sm text-slate-500">
                 Tap a pest to see the signs, what attracts it and how to prevent it.
               </p>
-              <div className="mt-4 divide-y divide-deep-green/10 overflow-hidden rounded-2xl border border-deep-green/10 bg-[#fbfdf9]">
+              <div className="mt-5 divide-y divide-deep-green/10 overflow-hidden rounded-[1.75rem] border border-deep-green/10 bg-white">
                 {commonPests.map((pest) => (
-                  <details key={pest.name} className="group p-5">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
+                  <details key={pest.name} className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 transition hover:bg-mint/60 sm:p-5">
                       <span className="flex items-center gap-3">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pale-lime text-deep-green">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pale-lime text-green-ink transition group-open:bg-deep-green group-open:text-yellow-accent">
                           <Bug className="h-5 w-5" />
                         </span>
                         <span>
@@ -1185,9 +1181,11 @@ export default function Home() {
                           <span className="block text-xs text-slate-500">{pest.tagline}</span>
                         </span>
                       </span>
-                      <ChevronDown className="h-4 w-4 shrink-0 text-deep-green/50 transition-transform group-open:rotate-180" />
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-deep-green/10 text-deep-green/60 transition group-open:rotate-180 group-open:border-transparent group-open:bg-deep-green group-open:text-white">
+                        <ChevronDown className="h-4 w-4" />
+                      </span>
                     </summary>
-                    <div className="mt-4 space-y-1.5 pl-[52px] text-sm leading-relaxed text-slate-600">
+                    <div className="space-y-2 px-4 pb-5 text-sm leading-relaxed text-slate-600 sm:px-5 sm:pl-[4.5rem]">
                       <p>{pest.detail}</p>
                       <p>
                         <span className="font-bold text-deep-green">Signs to look for: </span>
@@ -1208,25 +1206,25 @@ export default function Home() {
             </Reveal>
           </div>
 
-          <Reveal className="mt-12">
+          <Reveal className="mt-14 rounded-[2rem] bg-mint p-6 sm:p-9">
             <Eyebrow>Simple routine</Eyebrow>
-            <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-deep-green sm:text-3xl">
+            <h3 className="mt-3 max-w-xl font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-deep-green sm:text-4xl">
               A cleaning routine that keeps pests away
             </h3>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
               {cleaningRoutine.map((routine) => {
                 const RoutineIcon = routine.icon;
                 return (
-                  <div key={routine.label} className="rounded-2xl border border-deep-green/10 bg-[#fbfdf9] p-6">
+                  <div key={routine.label} className="rounded-2xl border border-deep-green/5 bg-background p-6 shadow-sm">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-deep-green text-white">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-deep-green text-yellow-accent">
                         <RoutineIcon className="h-5 w-5" />
                       </span>
-                      <h4 className="text-base font-extrabold text-deep-green">{routine.label}</h4>
+                      <h4 className="font-display text-xl font-semibold text-deep-green">{routine.label}</h4>
                     </div>
                     <ul className="mt-5 space-y-2.5">
                       {routine.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-sm text-slate-700">
+                        <li key={item} className="flex items-start gap-2.5 text-sm text-slate-700">
                           <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-ink" />
                           {item}
                         </li>
@@ -1238,10 +1236,12 @@ export default function Home() {
             </div>
           </Reveal>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            <Reveal className="rounded-2xl border border-deep-green/10 bg-pale-lime p-6 sm:p-7">
-              <h3 className="text-lg font-extrabold text-deep-green">Lagos-specific tips</h3>
-              <p className="mt-1 text-xs text-slate-600">
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <Reveal className="rounded-[2rem] border border-deep-green/10 bg-pale-lime p-6 sm:p-8">
+              <h3 className="font-display text-xl font-semibold text-deep-green sm:text-2xl">
+                Lagos-specific tips
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
                 Local conditions change the pest pressure around your property.
               </p>
               <ul className="mt-5 space-y-3">
@@ -1254,9 +1254,11 @@ export default function Home() {
               </ul>
             </Reveal>
 
-            <Reveal className="rounded-2xl border border-deep-green/10 bg-[#fbfdf9] p-6 sm:p-7">
-              <h3 className="text-lg font-extrabold text-deep-green">When to call a professional</h3>
-              <p className="mt-1 text-xs text-slate-500">
+            <Reveal className="rounded-[2rem] border border-deep-green/10 bg-sand p-6 sm:p-8">
+              <h3 className="font-display text-xl font-semibold text-deep-green sm:text-2xl">
+                When to call a professional
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
                 If you notice any of these, cleaning alone is no longer enough.
               </p>
               <ul className="mt-5 space-y-3">
@@ -1270,14 +1272,14 @@ export default function Home() {
             </Reveal>
           </div>
 
-          <Reveal className="mt-6 flex flex-col items-start justify-between gap-5 rounded-2xl border border-deep-green/10 bg-white p-6 sm:flex-row sm:items-center">
-            <p className="max-w-2xl text-sm leading-relaxed text-slate-700">
-              <span className="font-bold text-deep-green">Already seeing pests?</span> Cleaning helps
-              prevent them, but an active infestation needs a safe, targeted treatment.
+          <Reveal className="mt-6 flex flex-col items-start justify-between gap-5 rounded-[2rem] bg-forest px-6 py-7 text-white sm:flex-row sm:items-center sm:px-9">
+            <p className="max-w-2xl text-sm leading-relaxed text-pale-lime/80">
+              <span className="font-display text-lg font-semibold text-white">Already seeing pests?</span>{" "}
+              Cleaning helps prevent them, but an active infestation needs a safe, targeted treatment.
             </p>
             <a
               href="#quote"
-              className="group inline-flex shrink-0 items-center gap-2 rounded-xl bg-deep-green px-6 py-3 text-sm font-bold text-white transition hover:bg-green-ink"
+              className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-yellow-accent px-6 py-3 text-sm font-bold text-forest transition hover:bg-[#f6cf6b]"
             >
               Book a treatment
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -1287,60 +1289,67 @@ export default function Home() {
       </section>
 
       {/* Quote form */}
-        <section id="quote" className="scroll-mt-24 gradient-bg py-24 sm:py-32">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <section id="quote" className="relative scroll-mt-24 overflow-hidden bg-gradient-to-br from-pale-lime via-mint to-background py-20 sm:py-28">
+        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 opacity-30" />
+        <div className="relative mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <Reveal>
             <Eyebrow>Get started</Eyebrow>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-deep-green sm:text-4xl">
-              Tell us about your space.
+            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] text-deep-green sm:text-5xl">
+              Tell us about <span className="text-green-ink">your space.</span>
             </h2>
-            <p className="mt-4 leading-relaxed text-slate-600">
+            <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600">
               Fill in a few details and we&apos;ll come back with a clear, no-obligation quote.
               Prefer to talk? Give us a call instead.
             </p>
 
-            <div className="mt-8 space-y-4">
-              <div className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pale-lime text-deep-green">
+            <ul className="mt-8 space-y-5">
+              <li className="flex items-start gap-3.5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-deep-green ring-1 ring-deep-green/10">
                   <Clock className="h-4 w-4" />
                 </span>
                 <div>
                   <p className="text-sm font-bold text-deep-green">Quick response</p>
-                  <p className="text-xs text-slate-600">Within 30 minutes during business hours.</p>
+                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    Within 30 minutes during business hours.
+                  </p>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pale-lime text-deep-green">
+              </li>
+              <li className="flex items-start gap-3.5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-deep-green ring-1 ring-deep-green/10">
                   <BadgeCheck className="h-4 w-4" />
                 </span>
                 <div>
                   <p className="text-sm font-bold text-deep-green">Honest pricing</p>
-                  <p className="text-xs text-slate-600">A written quote with no hidden fees.</p>
+                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    A written quote with no hidden fees.
+                  </p>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pale-lime text-deep-green">
+              </li>
+              <li className="flex items-start gap-3.5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-deep-green ring-1 ring-deep-green/10">
                   <WhatsApp className="h-4 w-4" />
                 </span>
                 <div>
                   <p className="text-sm font-bold text-deep-green">Chat with us</p>
-                  <p className="text-xs text-slate-600">Your request goes straight to our WhatsApp.</p>
+                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    Your request goes straight to our WhatsApp.
+                  </p>
                 </div>
-              </div>
-            </div>
+              </li>
+            </ul>
 
-            <div className="mt-8 rounded-2xl bg-pale-lime p-5">
-              <p className="text-sm font-semibold text-deep-green">
-                Need something urgent?
-              </p>
-              <p className="mt-1 text-xs text-slate-600">
-                Call or WhatsApp us now and we&apos;ll do our best to fit you in.
-              </p>
+            <div className="mt-8 flex flex-col items-start gap-4 rounded-[1.75rem] bg-forest p-6 text-white">
+              <div>
+                <p className="font-display text-lg font-semibold">Need something urgent?</p>
+                <p className="mt-1 text-xs leading-relaxed text-pale-lime/75 sm:text-sm">
+                  Call or WhatsApp us now and we&apos;ll do our best to fit you in.
+                </p>
+              </div>
               <a
                 href={`tel:${PHONE_NUMBER}`}
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-deep-green hover:text-green-ink"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-yellow-accent px-4 py-2.5 text-sm font-bold text-forest transition hover:bg-[#f6cf6b]"
               >
-                <Phone className="h-3.5 w-3.5" />
+                <Phone className="h-4 w-4" />
                 +234 814 978 2306
               </a>
             </div>
@@ -1348,18 +1357,23 @@ export default function Home() {
 
           <Reveal>
             {submitStatus === "success" ? (
-              <div role="status" className="glass-card flex h-full flex-col items-center justify-center rounded-[1.75rem] p-10 text-center">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-pale-lime to-leaf-green/20 text-deep-green shadow-lg">
+              <div
+                role="status"
+                className="flex h-full flex-col items-center justify-center rounded-[2rem] border border-deep-green/10 bg-background p-8 text-center shadow-xl shadow-deep-green/5 sm:p-10"
+              >
+                <span className="grid h-16 w-16 place-items-center rounded-full bg-pale-lime text-green-ink ring-8 ring-pale-lime/50">
                   <CheckCircle className="h-8 w-8" />
                 </span>
-                <h3 className="mt-6 text-2xl font-extrabold text-deep-green">Request sent!</h3>
-                <p className="mt-2 max-w-sm text-sm text-slate-600">
+                <h3 className="mt-6 font-display text-3xl font-semibold text-deep-green">
+                  Request sent!
+                </h3>
+                <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
                   Thank you. Your quote request has been prepared in WhatsApp — send the
                   message there and we&apos;ll get right back to you.
                 </p>
                 <button
                   onClick={() => setSubmitStatus("idle")}
-                  className="btn-primary mt-6 rounded-xl px-6 py-3 text-sm font-bold text-white"
+                  className="btn-primary mt-6 rounded-full px-6 py-3 text-sm font-bold text-white"
                 >
                   Send another request
                 </button>
@@ -1368,14 +1382,16 @@ export default function Home() {
               <form
                 noValidate
                 onSubmit={handleSubmit}
-                className="glass-card rounded-[1.75rem] p-6 sm:p-8"
+                className="rounded-[2rem] border border-deep-green/10 bg-background p-6 shadow-[0_36px_70px_-45px_rgba(11,42,33,0.45)] sm:p-8"
               >
                 <div className="mb-6 flex items-center justify-between gap-3 border-b border-deep-green/10 pb-5">
                   <div>
-                    <h3 className="text-lg font-extrabold text-deep-green">Quote request</h3>
-                    <p className="text-xs text-slate-500">All fields marked * are required.</p>
+                    <h3 className="font-display text-2xl font-semibold text-deep-green">
+                      Quote request
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-500">All fields marked * are required.</p>
                   </div>
-                  <span className="hidden rounded-full bg-pale-lime px-3 py-1 text-[11px] font-bold text-deep-green sm:inline-block">
+                  <span className="hidden rounded-full bg-pale-lime px-3 py-1 text-[11px] font-bold text-green-ink sm:inline-block">
                     Takes 1 minute
                   </span>
                 </div>
@@ -1562,44 +1578,49 @@ export default function Home() {
       </section>
 
       {/* Areas served */}
-      <section id="areas" className="scroll-mt-24 bg-mint py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
+      <section id="areas" className="scroll-mt-24 border-t border-deep-green/10 bg-background py-20 sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <Reveal>
-            <Eyebrow className="justify-center">Where we work</Eyebrow>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-deep-green sm:text-4xl">
-              Areas we serve
+            <Eyebrow>Where we work</Eyebrow>
+            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] text-deep-green sm:text-5xl">
+              Areas we <span className="text-green-ink">serve</span>
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-slate-600">
+            <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600">
               We cover locations across Lagos and its surrounding communities.
             </p>
-          </Reveal>
-          <Reveal className="mt-9 flex flex-wrap justify-center gap-3">
-            {areas.map((area) => (
-              <span
-                key={area}
-                className="rounded-full border border-deep-green/10 bg-white px-5 py-2.5 text-sm font-semibold text-deep-green shadow-sm transition hover:-translate-y-0.5 hover:border-leaf-green/40 hover:text-green-ink"
+            <p className="mt-4 text-sm text-slate-600">
+              Don&apos;t see your area?{" "}
+              <a
+                href={`tel:${PHONE_NUMBER}`}
+                className="font-bold text-deep-green underline decoration-yellow-accent decoration-2 underline-offset-4 transition hover:text-green-ink"
               >
-                {area}
-              </span>
-            ))}
+                Ask us
+              </a>{" "}
+              — we likely cover it.
+            </p>
           </Reveal>
-          <p className="mt-7 text-sm text-slate-600">
-            Don&apos;t see your area?{" "}
-            <a href={`tel:${PHONE_NUMBER}`} className="font-bold text-deep-green underline decoration-yellow-accent decoration-2 underline-offset-4 hover:text-green-ink">
-              Ask us
-            </a>
-            {" "}— we likely cover it.
-          </p>
+          <Reveal>
+            <div className="flex flex-wrap gap-2.5 lg:justify-end">
+              {areas.map((area) => (
+                <span
+                  key={area}
+                  className="rounded-full border border-deep-green/10 bg-white px-5 py-2.5 text-sm font-semibold text-deep-green shadow-sm transition hover:-translate-y-0.5 hover:border-green-ink/30 hover:bg-pale-lime"
+                >
+                  {area}
+                </span>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* About */}
-      <section id="about" className="scroll-mt-24 bg-white py-20 sm:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
+      <section id="about" className="scroll-mt-24 bg-background py-20 sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <Eyebrow>Who we are</Eyebrow>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-deep-green sm:text-4xl">
-              A registered, trained and trusted team
+            <h2 className="mt-4 max-w-lg font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] text-deep-green sm:text-5xl">
+              A registered, trained and <span className="text-green-ink">trusted team</span>
             </h2>
             <p className="mt-5 leading-relaxed text-slate-600">
               The Touchpoint Cleaning Hub Ltd is a registered Nigerian company (RC 9944776)
@@ -1611,19 +1632,19 @@ export default function Home() {
               We use only NAFDAC-registered products and follow strict safety protocols to
               protect your family, pets and the environment.
             </p>
-            <div className="mt-8 flex items-start gap-4 rounded-2xl border border-deep-green/10 bg-[#fbfdf9] p-6">
-              <QuoteMark className="h-8 w-8 shrink-0 text-green-ink" />
-              <div>
-                <p className="text-lg font-bold italic text-deep-green">
-                  Cleanliness is next to Godliness.
-                </p>
-                <p className="mt-2 text-sm text-slate-500">— Seriki Olalekan, Lead Visioner</p>
-              </div>
-            </div>
+            <figure className="mt-8 rounded-[1.75rem] border border-deep-green/10 bg-mint p-6 sm:p-7">
+              <QuoteMark className="h-7 w-7 text-green-ink" />
+              <blockquote className="mt-3 font-display text-2xl font-medium leading-snug text-deep-green sm:text-[1.75rem]">
+                Cleanliness is next to Godliness.
+              </blockquote>
+              <figcaption className="mt-3 text-sm text-slate-500">
+                — Seriki Olalekan, Lead Visioner
+              </figcaption>
+            </figure>
           </Reveal>
 
           <Reveal className="grid gap-4 sm:grid-cols-2">
-            <div className="relative overflow-hidden rounded-2xl sm:col-span-2">
+            <div className="relative overflow-hidden rounded-[2rem] sm:col-span-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/team/fumigation.webp"
@@ -1633,11 +1654,11 @@ export default function Home() {
                 className="aspect-[4/3] w-full object-cover"
               />
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/10 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-yellow-accent">
                   On the job
                 </p>
-                <p className="mt-1 text-sm font-bold text-white">
+                <p className="mt-1 font-display text-lg font-semibold text-white sm:text-xl">
                   Certified technicians, professional equipment
                 </p>
               </div>
@@ -1647,9 +1668,11 @@ export default function Home() {
               return (
                 <div
                   key={credential.title}
-                  className="rounded-2xl border border-deep-green/10 bg-pale-lime/50 p-5 transition hover:-translate-y-1 hover:bg-pale-lime"
+                  className="rounded-2xl border border-deep-green/10 bg-white p-5 transition hover:-translate-y-1 hover:border-green-ink/25 hover:shadow-lg hover:shadow-deep-green/5"
                 >
-                  <CredentialIcon className="h-6 w-6 text-deep-green" />
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-pale-lime text-green-ink">
+                    <CredentialIcon className="h-5 w-5" />
+                  </span>
                   <p className="mt-4 text-base font-extrabold text-deep-green">{credential.title}</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">{credential.text}</p>
                 </div>
@@ -1660,18 +1683,18 @@ export default function Home() {
               href="/images/team/pecan-cpd-certificate-2026.webp"
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-4 rounded-2xl border border-deep-green/10 bg-white p-4 transition hover:-translate-y-1 hover:border-deep-green/25 hover:shadow-lg sm:col-span-2"
+              className="group flex items-center gap-4 rounded-[1.75rem] border border-deep-green/10 bg-mint p-4 transition hover:-translate-y-1 hover:border-green-ink/25 hover:shadow-lg hover:shadow-deep-green/5 sm:col-span-2 sm:gap-5 sm:p-5"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/team/pecan-cpd-certificate-2026.webp"
                 alt="PECAN 2026 certificate of attendance awarded to Seriki Olalekan of The Touchpoint Cleaning Hub"
                 loading="lazy"
-                className="h-20 w-28 shrink-0 rounded-lg object-cover object-top ring-1 ring-deep-green/10"
+                className="h-20 w-28 shrink-0 rounded-xl object-cover object-top ring-1 ring-deep-green/10"
               />
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                  <BadgeCheck className="h-3.5 w-3.5 text-deep-green" />
+                  <BadgeCheck className="h-3.5 w-3.5 text-green-ink" />
                   Verified document
                 </span>
                 <span className="mt-1 block text-sm font-extrabold text-deep-green">
@@ -1691,26 +1714,27 @@ export default function Home() {
       </section>
 
       {/* Contact */}
-      <section id="contact" className="relative scroll-mt-24 overflow-hidden bg-deep-green py-20 text-white sm:py-24">
+      <section id="contact" className="relative scroll-mt-24 overflow-hidden bg-forest py-20 text-white sm:py-28">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-leaf-green/20 blur-3xl" />
           <div className="absolute -bottom-32 -right-16 h-80 w-80 rounded-full bg-yellow-accent/10 blur-3xl" />
         </div>
-        <div className="relative mx-auto max-w-6xl px-4 text-center sm:px-6">
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal>
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-yellow-accent">
-              <span className="h-px w-6 bg-yellow-accent/70" />
-              Get in touch
-            </span>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              We&apos;re one message away
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-pale-lime/80">
-              Questions, quotes or urgent jobs — reach us any way that works for you.
-            </p>
+            <div className="mx-auto max-w-2xl text-center">
+              <Eyebrow light className="justify-center">
+                Get in touch
+              </Eyebrow>
+              <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] sm:text-5xl">
+                We&apos;re one <span className="text-yellow-accent">message</span> away
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-pale-lime/75">
+                Questions, quotes or urgent jobs — reach us any way that works for you.
+              </p>
+            </div>
           </Reveal>
 
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
             {[
               {
                 icon: Phone,
@@ -1739,22 +1763,24 @@ export default function Home() {
             ].map((item) => {
               const ContactIcon = item.icon;
               return (
-                <Reveal key={item.title}>
+                <Reveal key={item.title} className="h-full">
                   <a
                     href={item.href}
                     aria-label={item.label}
                     target={item.href.startsWith("https://") ? "_blank" : undefined}
                     rel={item.href.startsWith("https://") ? "noopener noreferrer" : undefined}
-                    className="group flex h-full flex-col items-center rounded-2xl border border-white/15 bg-white/5 p-7 backdrop-blur transition hover:-translate-y-1 hover:border-yellow-accent/50 hover:bg-white/10"
+                    className="group flex h-full flex-col items-center rounded-[1.75rem] border border-white/10 bg-white/[0.05] p-7 text-center backdrop-blur transition hover:-translate-y-1 hover:border-yellow-accent/40 hover:bg-white/[0.09]"
                   >
-                    <span className="grid h-12 w-12 place-items-center rounded-xl bg-white/10 text-yellow-accent transition group-hover:bg-yellow-accent group-hover:text-deep-green">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-yellow-accent transition group-hover:bg-yellow-accent group-hover:text-forest">
                       <ContactIcon className="h-5 w-5" />
                     </span>
-                    <p className="mt-5 text-sm font-bold uppercase tracking-wider text-pale-lime/70">
+                    <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-pale-lime/65">
                       {item.title}
                     </p>
-                    <p className="mt-1.5 break-words text-base font-bold text-white">{item.value}</p>
-                    <p className="mt-1 text-xs text-pale-lime/75">{item.caption}</p>
+                    <p className="mt-1.5 break-words font-display text-lg font-semibold text-white [overflow-wrap:anywhere] sm:text-xl">
+                      {item.value}
+                    </p>
+                    <p className="mt-1 text-xs text-pale-lime/70">{item.caption}</p>
                   </a>
                 </Reveal>
               );
@@ -1764,26 +1790,30 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-forest pt-14 text-pale-lime/75 md:pb-8">
+      <footer className="border-t border-white/10 bg-forest pt-16 text-pale-lime/70 md:pb-4">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div className="grid gap-10 border-b border-white/10 pb-12 md:grid-cols-[1.4fr_1fr_1fr]">
             <div>
-              <div className="inline-flex rounded-xl bg-white p-2 shadow-sm">
+              <div className="inline-flex rounded-2xl bg-white p-2.5 shadow-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo.png"
                   alt="The Touchpoint Cleaning Hub Ltd"
-                  className="h-10 w-auto"
+                  className="h-9 w-auto"
                 />
               </div>
               <p className="mt-5 max-w-sm text-sm leading-relaxed">
                 Professional cleaning and pest control services in Lagos, Nigeria.
                 Cleanliness is next to Godliness.
               </p>
+              <p className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-pale-lime/60">
+                <MapPin className="h-3.5 w-3.5 text-yellow-accent" />
+                Lagos, Nigeria · RC 9944776
+              </p>
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-white">Explore</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white">Explore</p>
               <ul className="mt-4 space-y-2.5 text-sm">
                 <li><a href="#services" className="transition hover:text-yellow-accent">Services</a></li>
                 <li><a href="#results" className="transition hover:text-yellow-accent">Before &amp; after</a></li>
@@ -1804,7 +1834,7 @@ export default function Home() {
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-white">Contact</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white">Contact</p>
               <ul className="mt-4 space-y-2.5 text-sm">
                 <li>
                   <a href={`tel:${PHONE_NUMBER}`} className="inline-flex items-center gap-2 transition hover:text-yellow-accent">
@@ -1825,17 +1855,14 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-3 py-6 text-xs md:flex-row">
-            <p>© 2026 The Touchpoint Cleaning Hub Ltd. RC 9944776</p>
-            <div className="flex gap-5">
-              <a href="#" className="transition hover:text-white">Privacy Policy</a>
-              <a href="#" className="transition hover:text-white">Terms of Service</a>
-            </div>
+          <div className="flex flex-col items-center justify-between gap-2 py-6 text-xs md:flex-row">
+            <p>© 2026 The Touchpoint Cleaning Hub Ltd.</p>
+            <p className="text-pale-lime/50">RC 9944776 · Lagos, Nigeria</p>
           </div>
         </div>
 
         {/* Space for the mobile action bar */}
-        <div className="h-16 md:hidden" />
+        <div className="h-24 md:hidden" />
       </footer>
 
       {/* Desktop WhatsApp shortcut */}
@@ -1844,17 +1871,17 @@ export default function Home() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
-        className="fixed bottom-6 right-6 z-40 hidden h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/20 transition hover:scale-105 hover:bg-[#20bd5b] md:grid"
+        className="fixed bottom-6 right-6 z-40 hidden h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_14px_30px_-10px_rgba(37,211,102,0.8)] ring-4 ring-white/70 transition hover:scale-105 hover:bg-[#20bd5b] md:grid"
       >
         <WhatsApp className="h-6 w-6" />
       </a>
 
       {/* Sticky mobile action bar */}
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-deep-green/10 bg-white/95 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_30px_-12px_rgba(13,59,37,0.35)] backdrop-blur md:hidden">
-        <div className="grid grid-cols-3 gap-2">
+      <div className="fixed inset-x-3 bottom-3 z-50 md:hidden">
+        <div className="grid grid-cols-3 gap-2 rounded-2xl border border-deep-green/10 bg-white/95 p-1.5 shadow-[0_20px_45px_-18px_rgba(11,42,33,0.55)] backdrop-blur-xl">
           <a
             href={`tel:${PHONE_NUMBER}`}
-            className="flex flex-col items-center gap-1 rounded-xl bg-deep-green py-2.5 text-xs font-bold text-white transition active:scale-95"
+            className="flex flex-col items-center gap-0.5 rounded-xl bg-deep-green py-2.5 text-[11px] font-bold text-white transition active:scale-95"
           >
             <Phone className="h-4 w-4" />
             Call
@@ -1863,14 +1890,14 @@ export default function Home() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-col items-center gap-1 rounded-xl bg-[#25d366] py-2.5 text-xs font-bold text-white transition active:scale-95"
+            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#25d366] py-2.5 text-[11px] font-bold text-white transition active:scale-95"
           >
             <WhatsApp className="h-4 w-4" />
             WhatsApp
           </a>
           <a
             href="#quote"
-            className="flex flex-col items-center gap-1 rounded-xl bg-yellow-accent py-2.5 text-xs font-bold text-deep-green transition active:scale-95"
+            className="flex flex-col items-center gap-0.5 rounded-xl bg-yellow-accent py-2.5 text-[11px] font-bold text-forest transition active:scale-95"
           >
             <ClipboardCheck className="h-4 w-4" />
             Get quote
