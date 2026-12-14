@@ -56,7 +56,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the site.
 
 - Phone: +234 814 978 2306
 - WhatsApp: +234 814 978 2306
-- Email: hello@touchpointcleaninghub.com.ng
+- Email: ismailseriki@gmail.com
 - RC Number: RC 9944776
 
 ## Next Steps (Phase 1)

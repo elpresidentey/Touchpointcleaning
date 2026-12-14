@@ -1655,6 +1655,37 @@ export default function Home() {
                 </div>
               );
             })}
+
+            <a
+              href="/images/team/pecan-cpd-certificate-2026.webp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-4 rounded-2xl border border-deep-green/10 bg-white p-4 transition hover:-translate-y-1 hover:border-deep-green/25 hover:shadow-lg sm:col-span-2"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/team/pecan-cpd-certificate-2026.webp"
+                alt="PECAN 2026 certificate of attendance awarded to Seriki Olalekan of The Touchpoint Cleaning Hub"
+                loading="lazy"
+                className="h-20 w-28 shrink-0 rounded-lg object-cover object-top ring-1 ring-deep-green/10"
+              />
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                  <BadgeCheck className="h-3.5 w-3.5 text-deep-green" />
+                  Verified document
+                </span>
+                <span className="mt-1 block text-sm font-extrabold text-deep-green">
+                  PECAN CPD Certificate &middot; 2026
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
+                  Pest management training with EHCON, LASEPA and the Ogun State Ministry of
+                  Environment.{" "}
+                  <span className="font-semibold text-deep-green group-hover:underline">
+                    View certificate
+                  </span>
+                </span>
+              </span>
+            </a>
           </Reveal>
         </div>
       </section>
@@ -1700,9 +1731,9 @@ export default function Home() {
               {
                 icon: Mail,
                 title: "Email",
-                value: "hello@touchpointcleaninghub.com.ng",
+                value: "ismailseriki@gmail.com",
                 caption: "We reply during business hours",
-                href: "mailto:hello@touchpointcleaninghub.com.ng",
+                href: "mailto:ismailseriki@gmail.com",
                 label: "Email Touchpoint Cleaning Hub",
               },
             ].map((item) => {
@@ -1786,8 +1817,8 @@ export default function Home() {
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:hello@touchpointcleaninghub.com.ng" className="inline-flex items-center gap-2 break-all transition hover:text-yellow-accent">
-                    <Mail className="h-4 w-4 shrink-0" /> hello@touchpointcleaninghub.com.ng
+                  <a href="mailto:ismailseriki@gmail.com" className="inline-flex items-center gap-2 break-all transition hover:text-yellow-accent">
+                    <Mail className="h-4 w-4 shrink-0" /> ismailseriki@gmail.com
                   </a>
                 </li>
               </ul>
