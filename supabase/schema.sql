@@ -88,6 +88,24 @@ from (values
     '/images/results/site-bathroom-before.webp',
     '/images/results/site-bathroom-after.webp',
     5
+  ),
+  (
+    'Kitchen post-construction clean',
+    'Post-build',
+    'Lagos',
+    'Builder''s dust and debris cleared throughout — protective cabinet film removed, island and floors left spotless.',
+    '/images/results/kitchen-before.webp',
+    '/images/results/kitchen-after.webp',
+    6
+  ),
+  (
+    'Paving pressure wash',
+    'Exterior',
+    'Lagos',
+    'Dirt, algae and loose debris pressure-washed from the interlocking paving.',
+    '/images/results/paving-before.webp',
+    '/images/results/paving-after.webp',
+    7
   )
 ) as seed (title, tag, location, note, before_url, after_url, sort_order)
 where not exists (select 1 from public.projects);
