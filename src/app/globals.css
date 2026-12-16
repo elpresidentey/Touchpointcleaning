@@ -86,10 +86,6 @@
   button {
     touch-action: manipulation;
   }
-
-  details > summary::-webkit-details-marker {
-    display: none;
-  }
 }
 
 .site-header {
@@ -165,50 +161,18 @@
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    transform 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.35);
-  transform: translateY(-2px);
 }
 
 /* Decorative dotted grid used behind a few sections */
 .dot-grid {
   background-image: radial-gradient(rgba(18, 58, 45, 0.14) 1px, transparent 1px);
   background-size: 26px 26px;
-}
-
-/* Entrance animation for the hero */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.animate-rise {
-  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.anim-1 {
-  animation-delay: 90ms;
-}
-
-.anim-2 {
-  animation-delay: 180ms;
-}
-
-.anim-3 {
-  animation-delay: 270ms;
 }
 
 /* Auto-scrolling services strip */
@@ -251,131 +215,17 @@
   background: linear-gradient(to left, var(--yellow-accent), transparent);
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0.25;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.animate-fade {
-  animation: fade-in 280ms ease-out both;
-}
-
-/* Scroll reveal: CSS-only, with a fully visible fallback when unsupported */
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes reveal-left {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes reveal-right {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes reveal-scale {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* Horizontal slide only where the cards sit side by side */
-@media (min-width: 1024px) {
-  @keyframes reveal-left {
-    from {
-      opacity: 0;
-      transform: translateX(-32px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes reveal-right {
-    from {
-      opacity: 0;
-      transform: translateX(32px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-
-@supports (animation-timeline: view()) {
-  .reveal,
-  .reveal-left,
-  .reveal-right,
-  .reveal-scale {
-    animation: reveal-up cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-timeline: view();
-    animation-range: entry 5% cover 28%;
-  }
-
-  .reveal-left {
-    animation-name: reveal-left;
-  }
-
-  .reveal-right {
-    animation-name: reveal-right;
-  }
-
-  .reveal-scale {
-    animation-name: reveal-scale;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .animate-rise,
-  .animate-marquee,
-  .animate-fade,
-  .reveal,
-  .reveal-left,
-  .reveal-right,
-  .reveal-scale {
+  .animate-marquee {
     animation: none !important;
-    opacity: 1 !important;
     transform: none !important;
   }
 
-  .btn-primary:hover,
-  .btn-secondary:hover {
+  .btn-primary:hover {
     transform: none;
   }
 }

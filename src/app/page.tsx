@@ -2,6 +2,14 @@
 
 import { useState, useEffect, type ReactNode } from "react";
 import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useScroll,
+  useSpring,
+  type Variants,
+} from "motion/react";
+import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
@@ -30,6 +38,22 @@ import { defaultProjects, type Project } from "@/lib/project-types";
 const PHONE_NUMBER = "+2348149782306";
 const WHATSAPP_URL = "https://wa.me/2348149782306";
 
+const whatsappLink = (message: string) =>
+  `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`;
+
+// Each entry point opens WhatsApp with a distinct opener so the team knows
+// where the enquiry came from and what the visitor needs.
+const whatsappMessages = {
+  floating:
+    "Hello Touchpoint Cleaning Hub, I'm on your website and I have a question about your cleaning and pest control services in Lagos. Could you help me out?",
+  mobileBar:
+    "Hello Touchpoint Cleaning Hub, I'd like a quick quote for a cleaning or pest control job at my place in Lagos. What do you need from me to get started?",
+  contactCard:
+    "Hello Touchpoint Cleaning Hub, I found you through your website and I'd like a free, no-obligation quote. Please let me know what details you need and when you're next available.",
+  footer:
+    "Hello Touchpoint Cleaning Hub, I'd like to learn more about your cleaning and pest control services and pricing in Lagos. Please send me the details.",
+} as const;
+
 const cleaningServices = [
   "Regular home cleaning",
   "Deep cleaning",
@@ -54,7 +78,11 @@ const pestServices = [
 
 const allServices = [...cleaningServices, ...pestServices];
 
-const heroSlides = [
+const heroSlides: {
+  image: string;
+  title: ReactNode;
+  description: string;
+}[] = [
   {
     image: "/images/hero-cleaning.webp",
     title: (
@@ -278,6 +306,16 @@ const preferredTimeLabels: Record<string, string> = {
   urgent: "Urgent / ASAP",
 };
 
+const propertyTypeLabels: Record<string, string> = {
+  flat: "Flat / Apartment",
+  duplex: "Duplex",
+  house: "Detached house",
+  office: "Office / Commercial",
+  hotel: "Hotel / Short-let",
+  school: "School / Institution",
+  other: "Other",
+};
+
 const navLinks: [string, string][] = [
   ["Services", "#services"],
   ["Results", "#results"],
@@ -354,19 +392,76 @@ function Eyebrow({
   );
 }
 
-function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`reveal ${className}`}>{children}</div>;
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const heroContainer: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
+  exit: { transition: { staggerChildren: 0.04, staggerDirection: -1 } },
+};
+
+const heroItem: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_OUT } },
+  exit: { opacity: 0, y: -12, transition: { duration: 0.22, ease: "easeIn" } },
+};
+
+const revealInitial = {
+  up: { opacity: 0, y: 26 },
+  left: { opacity: 0, x: -28 },
+  right: { opacity: 0, x: 28 },
+  scale: { opacity: 0, scale: 0.96 },
+} as const;
+
+const revealVisible = {
+  up: { opacity: 1, y: 0 },
+  left: { opacity: 1, x: 0 },
+  right: { opacity: 1, x: 0 },
+  scale: { opacity: 1, scale: 1 },
+} as const;
+
+type RevealVariant = keyof typeof revealInitial;
+
+function Reveal({
+  children,
+  className = "",
+  variant = "up",
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  variant?: RevealVariant;
+  delay?: number;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={revealInitial[variant]}
+      whileInView={revealVisible[variant]}
+      viewport={{ once: true, amount: 0.15, margin: "0px 0px -60px 0px" }}
+      transition={{ duration: 0.65, delay, ease: EASE_OUT }}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [results, setResults] = useState<Project[]>(defaultProjects);
   const [activeResult, setActiveResult] = useState(0);
-  const [showAfter, setShowAfter] = useState(true);
+  const [showAfter, setShowAfter] = useState(false);
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   const [isHeroHovered, setIsHeroHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [heroCycle, setHeroCycle] = useState(0);
+  const [openPest, setOpenPest] = useState<string | null>(null);
+  const { scrollYProgress } = useScroll();
+  const scrollProgress = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 28,
+    restDelta: 0.001,
+  });
   const [formData, setFormData] = useState({
     service: "",
     propertyType: "",
@@ -401,7 +496,7 @@ export default function Home() {
         if (cancelled || !data?.configured) return;
         setResults(data.projects ?? []);
         setActiveResult(0);
-        setShowAfter(true);
+        setShowAfter(false);
       })
       .catch(() => {});
 
@@ -415,7 +510,7 @@ export default function Home() {
     if (prefersReducedMotion || isHeroHovered) return;
     const interval = window.setInterval(() => {
       setCurrentHeroSlide((previous) => (previous + 1) % heroSlides.length);
-    }, 6000);
+    }, 8000);
     return () => window.clearInterval(interval);
   }, [prefersReducedMotion, isHeroHovered, heroCycle]);
 
@@ -473,11 +568,24 @@ export default function Home() {
     setPhoneError("");
     setIsSubmitting(true);
 
-    const whatsappMessage = encodeURIComponent(
-      `NEW LEAD - Touchpoint Cleaning Hub\n\nService: ${serviceLabels[formData.service] ?? formData.service}\nProperty Type: ${formData.propertyType}\nSize: ${formData.size}\nArea: ${formData.area}\nPreferred Time: ${preferredTimeLabels[formData.preferredWindow] ?? "Flexible"}\n\nName: ${formData.name}\nPhone: ${formData.phone}\nMessage: ${formData.message || "—"}`,
-    );
+    const whatsappMessage = [
+      "Hello Touchpoint Cleaning Hub,",
+      "",
+      "I would like a free, no-obligation quote for:",
+      `• Service: ${serviceLabels[formData.service] ?? formData.service}`,
+      `• Property: ${propertyTypeLabels[formData.propertyType] ?? formData.propertyType}`,
+      `• Size: ${formData.size}`,
+      `• Area in Lagos: ${formData.area}`,
+      `• Preferred time: ${preferredTimeLabels[formData.preferredWindow] ?? "Flexible"}`,
+      "",
+      `Name: ${formData.name}`,
+      `Phone: ${formData.phone}`,
+      `Additional details: ${formData.message || "None"}`,
+      "",
+      "Please send me the quote and let me know the next available time.",
+    ].join("\n");
 
-    window.open(`${WHATSAPP_URL}?text=${whatsappMessage}`, "_blank", "noopener,noreferrer");
+    window.open(whatsappLink(whatsappMessage), "_blank", "noopener,noreferrer");
 
     setTimeout(() => {
       setIsSubmitting(false);
@@ -496,7 +604,13 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: scrollProgress }}
+          className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-yellow-accent"
+        />
       {/* Top utility bar */}
       <div className="hidden bg-forest text-white md:block">
         <div className="mx-auto flex h-9 max-w-6xl items-center justify-end gap-4 px-6 text-[11px] font-semibold tracking-wide text-white/70">
@@ -541,17 +655,21 @@ export default function Home() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
-            <a
+            <motion.a
               href="#quote"
-              className="hidden items-center gap-2 rounded-full bg-yellow-accent px-4 py-2.5 text-xs font-bold text-forest shadow-sm transition hover:bg-[#f6cf6b] sm:inline-flex sm:text-sm"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 420, damping: 26 }}
+              className="hidden items-center gap-2 rounded-full bg-yellow-accent px-4 py-2.5 text-xs font-bold text-forest shadow-sm transition-colors hover:bg-[#f6cf6b] sm:inline-flex sm:text-sm"
             >
               Get a Quote
               <ArrowUpRight className="hidden h-4 w-4 sm:block" />
-            </a>
+            </motion.a>
 
-            <button
+            <motion.button
               type="button"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-deep-green/15 text-deep-green transition hover:bg-mint lg:hidden"
+              whileTap={{ scale: 0.92 }}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-deep-green/15 text-deep-green transition-colors hover:bg-mint lg:hidden"
               aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-navigation"
@@ -572,35 +690,48 @@ export default function Home() {
                   <path d="M4 7h16M4 12h16M4 17h16" />
                 )}
               </svg>
-            </button>
+          </motion.button>
           </div>
         </div>
 
-        {isMobileMenuOpen && (
-          <nav id="mobile-navigation" className="mobile-navigation lg:hidden" aria-label="Mobile navigation">
-            <div className="mx-auto max-w-6xl px-4 py-2 sm:px-6">
-              {navLinks.map(([label, href]) => (
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.nav
+              id="mobile-navigation"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              className="mobile-navigation lg:hidden"
+              aria-label="Mobile navigation"
+            >
+              <div className="mx-auto max-w-6xl px-4 py-2 sm:px-6">
+                {navLinks.map(([label, href], index) => (
+                  <motion.a
+                    key={label}
+                    href={href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.25, delay: index * 0.035, ease: EASE_OUT }}
+                    className="flex min-h-[3.5rem] items-center justify-between border-b border-deep-green/10 font-display text-xl font-semibold text-deep-green transition-colors hover:text-green-ink"
+                  >
+                    {label}
+                    <ArrowUpRight className="h-4 w-4 text-deep-green/40" />
+                  </motion.a>
+                ))}
                 <a
-                  key={label}
-                  href={href}
+                  href="#quote"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex min-h-[3.5rem] items-center justify-between border-b border-deep-green/10 font-display text-xl font-semibold text-deep-green transition-colors hover:text-green-ink"
+                  className="mt-4 mb-2 flex items-center justify-center gap-2 rounded-xl bg-yellow-accent px-4 py-3.5 text-sm font-bold text-forest"
                 >
-                  {label}
-                  <ArrowUpRight className="h-4 w-4 text-deep-green/40" />
+                  Get a quote
+                  <ArrowUpRight className="h-4 w-4" />
                 </a>
-              ))}
-              <a
-                href="#quote"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="mt-4 mb-2 flex items-center justify-center gap-2 rounded-xl bg-yellow-accent px-4 py-3.5 text-sm font-bold text-forest"
-              >
-                Get a quote
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </div>
-          </nav>
-        )}
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Hero — landscape carousel frame with centered content */}
@@ -621,8 +752,7 @@ export default function Home() {
         <div className="relative isolate flex min-h-[calc(100svh-4.5625rem)] flex-col overflow-hidden bg-forest md:block md:min-h-[calc(100svh-6.8125rem)]">
           <div className="relative h-[clamp(10rem,28svh,16rem)] w-full shrink-0 overflow-hidden bg-forest md:absolute md:inset-0 md:h-full md:max-h-none">
             {heroSlides.map((slide, index) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <motion.img
                 key={slide.image}
                 src={slide.image}
                 alt=""
@@ -630,9 +760,13 @@ export default function Home() {
                 loading={index === 0 ? "eager" : "lazy"}
                 fetchPriority={index === 0 ? "high" : "auto"}
                 draggable={false}
-                className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-1000 ease-out ${
-                  index === currentHeroSlide ? "scale-100 opacity-100" : "scale-105 opacity-0"
-                }`}
+                initial={false}
+                animate={{
+                  opacity: index === currentHeroSlide ? 1 : 0,
+                  scale: index === currentHeroSlide ? 1 : 1.06,
+                }}
+                transition={{ duration: 1.1, ease: EASE_OUT }}
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
             ))}
             <div
@@ -651,70 +785,98 @@ export default function Home() {
 
           <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-3 pb-20 text-center sm:px-8 sm:pt-5 sm:pb-24 md:py-10 lg:py-12">
             <div className="w-full max-w-4xl">
-              <div key={currentHeroSlide} aria-live={isHeroHovered ? "polite" : "off"}>
-                <h1 className="animate-rise anim-1 mx-auto mt-2.5 font-display text-[clamp(2rem,min(8.4vw,10svh),4.5rem)] font-semibold leading-[1.03] tracking-[-0.02em] text-white text-balance sm:mt-5">
-                  {heroSlides[currentHeroSlide].title}
-                </h1>
-
-                <p className="animate-rise anim-2 mx-auto mt-2 max-w-xl text-[13px] leading-snug text-white/80 sm:mt-4 sm:text-base sm:leading-relaxed lg:mt-5 lg:text-lg">
-                  {heroSlides[currentHeroSlide].description}
-                </p>
-
-                <div className="animate-rise anim-3 mx-auto mt-3 flex w-full max-w-sm gap-2 sm:mt-7 sm:w-auto sm:max-w-none sm:justify-center sm:gap-3">
-                  <a
-                    href="#quote"
-                    className="group inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-yellow-accent px-3 py-2.5 text-[13px] font-bold text-forest shadow-[0_14px_28px_-12px_rgba(240,193,75,0.65)] transition hover:-translate-y-0.5 hover:bg-[#f6cf6b] sm:flex-none sm:gap-2 sm:px-7 sm:py-4 sm:text-base"
+              <div aria-live={isHeroHovered ? "polite" : "off"}>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentHeroSlide}
+                    variants={heroContainer}
+                    initial="hidden"
+                    animate="show"
+                    exit="exit"
                   >
-                    Get a free quote
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </a>
-                  <a
-                    href={`tel:${PHONE_NUMBER}`}
-                    className="btn-secondary inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-[13px] font-bold text-white sm:flex-none sm:gap-2 sm:px-7 sm:py-4 sm:text-base"
-                  >
-                    <Phone className="h-4 w-4" />
-                    Call now
-                  </a>
-                </div>
+                    <motion.h1
+                      variants={heroItem}
+                      className="mx-auto mt-2.5 font-display text-[clamp(2rem,min(8.4vw,10svh),4.5rem)] font-semibold leading-[1.03] tracking-[-0.02em] text-white text-balance sm:mt-5"
+                    >
+                      {heroSlides[currentHeroSlide].title}
+                    </motion.h1>
 
-                <p className="animate-rise anim-3 mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-white/80 sm:mt-5 sm:gap-x-5 sm:gap-y-1.5 sm:text-xs">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle className="h-3 w-3 text-yellow-accent sm:h-4 sm:w-4" />
-                    Free, no-obligation quotes
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-3 w-3 text-yellow-accent sm:h-4 sm:w-4" />
-                    Response within 30 minutes
-                  </span>
-                </p>
+                    <motion.p
+                      variants={heroItem}
+                      className="mx-auto mt-2 max-w-xl text-[13px] leading-snug text-white/80 sm:mt-4 sm:text-base sm:leading-relaxed lg:mt-5 lg:text-lg"
+                    >
+                      {heroSlides[currentHeroSlide].description}
+                    </motion.p>
+
+                    <motion.div
+                      variants={heroItem}
+                      className="mx-auto mt-3 flex w-full max-w-sm gap-2 sm:mt-7 sm:w-auto sm:max-w-none sm:justify-center sm:gap-3"
+                    >
+                      <motion.a
+                        href="#quote"
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.97 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 26 }}
+                        className="group inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-yellow-accent px-3 py-2.5 text-[13px] font-bold text-forest shadow-[0_14px_28px_-12px_rgba(240,193,75,0.65)] transition-colors hover:bg-[#f6cf6b] sm:flex-none sm:gap-2 sm:px-7 sm:py-4 sm:text-base"
+                      >
+                        Get a free quote
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </motion.a>
+                      <motion.a
+                        href={`tel:${PHONE_NUMBER}`}
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.97 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 26 }}
+                        className="btn-secondary inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-[13px] font-bold text-white sm:flex-none sm:gap-2 sm:px-7 sm:py-4 sm:text-base"
+                      >
+                        <Phone className="h-4 w-4" />
+                        Call now
+                      </motion.a>
+                    </motion.div>
+
+                    <motion.p
+                      variants={heroItem}
+                      className="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-white/80 sm:mt-5 sm:gap-x-5 sm:gap-y-1.5 sm:text-xs"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle className="h-3 w-3 text-yellow-accent sm:h-4 sm:w-4" />
+                        Free, no-obligation quotes
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-3 w-3 text-yellow-accent sm:h-4 sm:w-4" />
+                        Response within 30 minutes
+                      </span>
+                    </motion.p>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               {/* Carousel controls */}
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-3 sm:mt-6">
+              <div className="mt-3 flex items-center justify-center sm:mt-6">
                 <div className="flex items-center gap-1" role="group" aria-label="Choose a hero slide">
                   {heroSlides.map((slide, index) => (
-                    <button
+                    <motion.button
                       key={slide.image}
                       type="button"
                       onClick={() => goToHeroSlide(index)}
                       aria-label={`Show slide ${index + 1} of ${heroSlides.length}`}
                       aria-current={index === currentHeroSlide ? "true" : undefined}
-                      className="group grid h-10 w-10 place-items-center rounded-full"
+                      whileHover={{ scale: 1.12 }}
+                      whileTap={{ scale: 0.92 }}
+                      className="group relative grid h-10 w-10 place-items-center rounded-full"
                     >
-                      <span
-                        className={`block h-2 rounded-full transition-all duration-300 ${
-                          index === currentHeroSlide
-                            ? "w-7 bg-yellow-accent"
-                            : "w-2 bg-white/40 group-hover:bg-white/70"
-                        }`}
-                      />
-                    </button>
+                      {index === currentHeroSlide ? (
+                        <motion.span
+                          layoutId="hero-dot"
+                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                          className="absolute h-2 w-7 rounded-full bg-yellow-accent"
+                        />
+                      ) : (
+                        <span className="block h-2 w-2 rounded-full bg-white/40 transition-colors group-hover:bg-white/70" />
+                      )}
+                    </motion.button>
                   ))}
                 </div>
-
-                <span className="text-[11px] font-semibold tabular-nums tracking-[0.18em] text-white/55">
-                  {String(currentHeroSlide + 1).padStart(2, "0")} / {String(heroSlides.length).padStart(2, "0")}
-                </span>
               </div>
             </div>
           </div>
@@ -787,8 +949,12 @@ export default function Home() {
           </div>
 
           <div className="mt-12 grid gap-5 lg:grid-cols-2">
-            <Reveal className="reveal-left h-full">
-              <article className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-forest p-7 text-white sm:p-9">
+            <Reveal variant="left" className="h-full">
+              <motion.article
+                whileHover={{ y: -5 }}
+                transition={{ type: "spring", stiffness: 300, damping: 26 }}
+                className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-forest p-7 text-white sm:p-9"
+              >
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-leaf-green/20 blur-3xl"
@@ -826,11 +992,15 @@ export default function Home() {
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </button>
                 </div>
-              </article>
+              </motion.article>
             </Reveal>
 
-            <Reveal className="reveal-right h-full">
-              <article className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-deep-green/10 bg-pale-lime p-7 text-deep-green sm:p-9">
+            <Reveal variant="right" className="h-full">
+              <motion.article
+                whileHover={{ y: -5 }}
+                transition={{ type: "spring", stiffness: 300, damping: 26 }}
+                className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-deep-green/10 bg-pale-lime p-7 text-deep-green sm:p-9"
+              >
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-white/50 blur-3xl"
@@ -868,7 +1038,7 @@ export default function Home() {
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </button>
                 </div>
-              </article>
+              </motion.article>
             </Reveal>
           </div>
         </div>
@@ -898,8 +1068,8 @@ export default function Home() {
               </Reveal>
             </div>
 
-            <div className="mt-10 grid gap-6 lg:mt-14 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-              <Reveal className="reveal-scale">
+            <div className="mt-10 grid grid-cols-1 gap-6 lg:mt-14 lg:grid-cols-[1.35fr_1fr] lg:items-start">
+              <Reveal variant="scale" className="min-w-0">
                 <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-forest-soft shadow-2xl shadow-black/30">
                   <div className="relative aspect-[4/3]">
                     <span className="absolute left-3 top-3 z-10 rounded-full bg-black/55 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur sm:left-4 sm:top-4 sm:text-[11px]">
@@ -915,31 +1085,50 @@ export default function Home() {
                         type="button"
                         onClick={() => setShowAfter(false)}
                         aria-pressed={!showAfter}
-                        className={`rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
-                          showAfter ? "text-white/75 hover:text-white" : "bg-white text-deep-green"
+                        className={`relative rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                          showAfter ? "text-white/75 hover:text-white" : "text-deep-green"
                         }`}
                       >
-                        Before
+                        {!showAfter && (
+                          <motion.span
+                            layoutId="compare-pill"
+                            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                            className="absolute inset-0 rounded-full bg-white"
+                          />
+                        )}
+                        <span className="relative z-10">Before</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowAfter(true)}
                         aria-pressed={showAfter}
-                        className={`rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
-                          showAfter ? "bg-white text-deep-green" : "text-white/75 hover:text-white"
+                        className={`relative rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                          showAfter ? "text-deep-green" : "text-white/75 hover:text-white"
                         }`}
                       >
-                        After
+                        {showAfter && (
+                          <motion.span
+                            layoutId="compare-pill"
+                            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                            className="absolute inset-0 rounded-full bg-white"
+                          />
+                        )}
+                        <span className="relative z-10">After</span>
                       </button>
                     </div>
 
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      key={showAfter ? "after" : "before"}
-                      src={showAfter ? results[activeResult].after : results[activeResult].before}
-                      alt={`${showAfter ? "After" : "Before"}: ${results[activeResult].title}`}
-                      className="animate-fade absolute inset-0 h-full w-full object-contain"
-                    />
+                    <AnimatePresence initial={false}>
+                      <motion.img
+                        key={`${results[activeResult].id}-${showAfter ? "after" : "before"}`}
+                        src={showAfter ? results[activeResult].after : results[activeResult].before}
+                        alt={`${showAfter ? "After" : "Before"}: ${results[activeResult].title}`}
+                        initial={{ opacity: 0, scale: 1.025 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.35, ease: EASE_OUT }}
+                        className="absolute inset-0 h-full w-full object-contain"
+                      />
+                    </AnimatePresence>
 
                     <div
                       aria-live="polite"
@@ -956,7 +1145,7 @@ export default function Home() {
                 </div>
               </Reveal>
 
-              <Reveal className="flex flex-col gap-4">
+              <Reveal className="flex min-w-0 flex-col gap-4">
                 <div className="rounded-[1.5rem] border border-deep-green/10 bg-white p-3 shadow-xl shadow-black/20">
                   <div
                     role="group"
@@ -969,22 +1158,29 @@ export default function Home() {
                         type="button"
                         onClick={() => {
                           setActiveResult(index);
-                          setShowAfter(true);
+                          setShowAfter(false);
                         }}
                         aria-pressed={index === activeResult}
-                        className={`flex min-w-[220px] shrink-0 items-center gap-3 rounded-2xl p-2.5 text-left transition lg:w-full lg:min-w-0 ${
-                          index === activeResult ? "bg-pale-lime" : "hover:bg-mint"
+                        className={`relative flex min-w-[220px] shrink-0 items-center gap-3 rounded-2xl p-2.5 text-left transition-colors lg:w-full lg:min-w-0 ${
+                          index === activeResult ? "" : "hover:bg-mint"
                         }`}
                       >
+                        {index === activeResult && (
+                          <motion.span
+                            layoutId="result-pill"
+                            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                            className="absolute inset-0 rounded-2xl bg-pale-lime"
+                          />
+                        )}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={result.thumb}
                           alt=""
                           loading="lazy"
                           decoding="async"
-                          className="h-12 w-14 shrink-0 rounded-xl object-cover lg:h-14 lg:w-16"
+                          className="relative h-12 w-14 shrink-0 rounded-xl object-cover lg:h-14 lg:w-16"
                         />
-                        <span className="min-w-0 flex-1">
+                        <span className="relative min-w-0 flex-1">
                           <span className="block truncate text-sm font-bold text-deep-green">
                             {result.title}
                           </span>
@@ -993,7 +1189,7 @@ export default function Home() {
                           </span>
                         </span>
                         <ArrowRight
-                          className={`h-4 w-4 shrink-0 transition ${
+                          className={`relative h-4 w-4 shrink-0 transition-colors ${
                             index === activeResult ? "text-green-ink" : "text-deep-green/30"
                           }`}
                         />
@@ -1019,13 +1215,16 @@ export default function Home() {
                       </p>
                     </div>
                   </div>
-                  <a
+                  <motion.a
                     href="#quote"
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-accent px-5 py-3 text-sm font-bold text-forest transition hover:bg-[#f6cf6b]"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 26 }}
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-accent px-5 py-3 text-sm font-bold text-forest transition-colors hover:bg-[#f6cf6b]"
                   >
                     Get a free quote
                     <ArrowRight className="h-4 w-4" />
-                  </a>
+                  </motion.a>
                 </div>
               </Reveal>
             </div>
@@ -1056,10 +1255,10 @@ export default function Home() {
             </Reveal>
 
             <div>
-              {steps.map((step) => {
+              {steps.map((step, index) => {
                 const StepIcon = step.icon;
                 return (
-                  <Reveal key={step.number}>
+                  <Reveal key={step.number} delay={index * 0.08}>
                     <div className="group grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 border-t border-deep-green/15 py-6 last:border-b sm:grid-cols-[auto_auto_1fr] sm:items-start sm:gap-x-6 sm:py-7">
                       <span className="font-display text-4xl font-medium leading-none tracking-[-0.01em] tabular-nums text-green-ink/60 sm:text-5xl">
                         {step.number}
@@ -1158,39 +1357,74 @@ export default function Home() {
                 Tap a pest to see the signs, what attracts it and how to prevent it.
               </p>
               <div className="mt-5 divide-y divide-deep-green/10 overflow-hidden rounded-[1.75rem] border border-deep-green/10 bg-white">
-                {commonPests.map((pest) => (
-                  <details key={pest.name} className="group">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 transition hover:bg-mint/60 sm:p-5">
-                      <span className="flex items-center gap-3">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pale-lime text-green-ink transition group-open:bg-deep-green group-open:text-yellow-accent">
-                          <Bug className="h-5 w-5" />
+                {commonPests.map((pest, index) => {
+                  const isOpen = openPest === pest.name;
+                  const panelId = `pest-panel-${index}`;
+                  return (
+                    <div key={pest.name}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenPest(isOpen ? null : pest.name)}
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        className="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-mint/60 sm:p-5"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span
+                            className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors ${
+                              isOpen ? "bg-deep-green text-yellow-accent" : "bg-pale-lime text-green-ink"
+                            }`}
+                          >
+                            <Bug className="h-5 w-5" />
+                          </span>
+                          <span>
+                            <span className="block text-sm font-bold text-deep-green">{pest.name}</span>
+                            <span className="block text-xs text-slate-500">{pest.tagline}</span>
+                          </span>
                         </span>
-                        <span>
-                          <span className="block text-sm font-bold text-deep-green">{pest.name}</span>
-                          <span className="block text-xs text-slate-500">{pest.tagline}</span>
-                        </span>
-                      </span>
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-deep-green/10 text-deep-green/60 transition group-open:rotate-180 group-open:border-transparent group-open:bg-deep-green group-open:text-white">
-                        <ChevronDown className="h-4 w-4" />
-                      </span>
-                    </summary>
-                    <div className="space-y-2 px-4 pb-5 text-sm leading-relaxed text-slate-600 sm:px-5 sm:pl-[4.5rem]">
-                      <p>{pest.detail}</p>
-                      <p>
-                        <span className="font-bold text-deep-green">Signs to look for: </span>
-                        {pest.signs}
-                      </p>
-                      <p>
-                        <span className="font-bold text-deep-green">What attracts them: </span>
-                        {pest.attracted}
-                      </p>
-                      <p>
-                        <span className="font-bold text-deep-green">How to prevent it: </span>
-                        {pest.prevention}
-                      </p>
+                        <motion.span
+                          animate={{ rotate: isOpen ? 180 : 0 }}
+                          transition={{ duration: 0.25, ease: EASE_OUT }}
+                          className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors ${
+                            isOpen
+                              ? "border-transparent bg-deep-green text-white"
+                              : "border-deep-green/10 text-deep-green/60"
+                          }`}
+                        >
+                          <ChevronDown className="h-4 w-4" />
+                        </motion.span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            id={panelId}
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.32, ease: EASE_OUT }}
+                            className="overflow-hidden"
+                          >
+                            <div className="space-y-2 px-4 pb-5 text-sm leading-relaxed text-slate-600 sm:px-5 sm:pl-[4.5rem]">
+                              <p>{pest.detail}</p>
+                              <p>
+                                <span className="font-bold text-deep-green">Signs to look for: </span>
+                                {pest.signs}
+                              </p>
+                              <p>
+                                <span className="font-bold text-deep-green">What attracts them: </span>
+                                {pest.attracted}
+                              </p>
+                              <p>
+                                <span className="font-bold text-deep-green">How to prevent it: </span>
+                                {pest.prevention}
+                              </p>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
-                  </details>
-                ))}
+                  );
+                })}
               </div>
             </Reveal>
           </div>
@@ -1345,11 +1579,17 @@ export default function Home() {
           </Reveal>
 
           <Reveal>
-            {submitStatus === "success" ? (
-              <div
-                role="status"
-                className="flex h-full flex-col items-center justify-center rounded-[2rem] border border-deep-green/10 bg-background p-8 text-center shadow-xl shadow-deep-green/5 sm:p-10"
-              >
+            <AnimatePresence mode="wait" initial={false}>
+              {submitStatus === "success" ? (
+                <motion.div
+                  key="success"
+                  role="status"
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4, ease: EASE_OUT }}
+                  className="flex h-full flex-col items-center justify-center rounded-[2rem] border border-deep-green/10 bg-background p-8 text-center shadow-xl shadow-deep-green/5 sm:p-10"
+                >
                 <span className="grid h-16 w-16 place-items-center rounded-full bg-pale-lime text-green-ink ring-8 ring-pale-lime/50">
                   <CheckCircle className="h-8 w-8" />
                 </span>
@@ -1366,13 +1606,18 @@ export default function Home() {
                 >
                   Send another request
                 </button>
-              </div>
-            ) : (
-              <form
-                noValidate
-                onSubmit={handleSubmit}
-                className="rounded-[2rem] border border-deep-green/10 bg-background p-6 shadow-[0_36px_70px_-45px_rgba(11,42,33,0.45)] sm:p-8"
-              >
+                </motion.div>
+              ) : (
+                <motion.form
+                  key="form"
+                  noValidate
+                  onSubmit={handleSubmit}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3, ease: EASE_OUT }}
+                  className="rounded-[2rem] border border-deep-green/10 bg-background p-6 shadow-[0_36px_70px_-45px_rgba(11,42,33,0.45)] sm:p-8"
+                >
                 <div className="mb-6 flex items-center justify-between gap-3 border-b border-deep-green/10 pb-5">
                   <div>
                     <h3 className="font-display text-2xl font-semibold text-deep-green">
@@ -1560,8 +1805,9 @@ export default function Home() {
                     By submitting, you agree to be contacted via WhatsApp, SMS or email.
                   </p>
                 </div>
-              </form>
-            )}
+                </motion.form>
+              )}
+            </AnimatePresence>
           </Reveal>
         </div>
       </section>
@@ -1590,13 +1836,18 @@ export default function Home() {
           </Reveal>
           <Reveal>
             <div className="flex flex-wrap gap-2.5 lg:justify-end">
-              {areas.map((area) => (
-                <span
+              {areas.map((area, index) => (
+                <motion.span
                   key={area}
-                  className="rounded-full border border-deep-green/10 bg-white px-5 py-2.5 text-sm font-semibold text-deep-green shadow-sm transition hover:-translate-y-0.5 hover:border-green-ink/30 hover:bg-pale-lime"
+                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  whileHover={{ y: -3 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 0.4, delay: index * 0.035, ease: EASE_OUT }}
+                  className="rounded-full border border-deep-green/10 bg-white px-5 py-2.5 text-sm font-semibold text-deep-green shadow-sm transition-colors hover:border-green-ink/30 hover:bg-pale-lime"
                 >
                   {area}
-                </span>
+                </motion.span>
               ))}
             </div>
           </Reveal>
@@ -1738,7 +1989,7 @@ export default function Home() {
                 title: "WhatsApp",
                 value: "Chat with us",
                 caption: "Fastest way to get a quote",
-                href: WHATSAPP_URL,
+                href: whatsappLink(whatsappMessages.contactCard),
                 label: "Chat on WhatsApp",
               },
               {
@@ -1753,12 +2004,15 @@ export default function Home() {
               const ContactIcon = item.icon;
               return (
                 <Reveal key={item.title} className="h-full">
-                  <a
+                  <motion.a
                     href={item.href}
                     aria-label={item.label}
                     target={item.href.startsWith("https://") ? "_blank" : undefined}
                     rel={item.href.startsWith("https://") ? "noopener noreferrer" : undefined}
-                    className="group flex h-full flex-col items-center rounded-[1.75rem] border border-white/10 bg-white/[0.05] p-7 text-center backdrop-blur transition hover:-translate-y-1 hover:border-yellow-accent/40 hover:bg-white/[0.09]"
+                    whileHover={{ y: -6 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 26 }}
+                    className="group flex h-full flex-col items-center rounded-[1.75rem] border border-white/10 bg-white/[0.05] p-7 text-center backdrop-blur transition-colors hover:border-yellow-accent/40 hover:bg-white/[0.09]"
                   >
                     <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-yellow-accent transition group-hover:bg-yellow-accent group-hover:text-forest">
                       <ContactIcon className="h-5 w-5" />
@@ -1770,7 +2024,7 @@ export default function Home() {
                       {item.value}
                     </p>
                     <p className="mt-1 text-xs text-pale-lime/70">{item.caption}</p>
-                  </a>
+                  </motion.a>
                 </Reveal>
               );
             })}
@@ -1831,7 +2085,7 @@ export default function Home() {
                   </a>
                 </li>
                 <li>
-                  <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition hover:text-yellow-accent">
+                  <a href={whatsappLink(whatsappMessages.footer)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition hover:text-yellow-accent">
                     <WhatsApp className="h-4 w-4" /> WhatsApp
                   </a>
                 </li>
@@ -1856,7 +2110,7 @@ export default function Home() {
 
       {/* Desktop WhatsApp shortcut */}
       <a
-        href={WHATSAPP_URL}
+        href={whatsappLink(whatsappMessages.floating)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
@@ -1868,31 +2122,35 @@ export default function Home() {
       {/* Sticky mobile action bar */}
       <div className="fixed inset-x-3 bottom-3 z-50 md:hidden">
         <div className="grid grid-cols-3 gap-2 rounded-2xl border border-deep-green/10 bg-white/95 p-1.5 shadow-[0_20px_45px_-18px_rgba(11,42,33,0.55)] backdrop-blur-xl">
-          <a
+          <motion.a
             href={`tel:${PHONE_NUMBER}`}
-            className="flex flex-col items-center gap-0.5 rounded-xl bg-deep-green py-2.5 text-[11px] font-bold text-white transition active:scale-95"
+            whileTap={{ scale: 0.95 }}
+            className="flex flex-col items-center gap-0.5 rounded-xl bg-deep-green py-2.5 text-[11px] font-bold text-white"
           >
             <Phone className="h-4 w-4" />
             Call
-          </a>
-          <a
-            href={WHATSAPP_URL}
+          </motion.a>
+          <motion.a
+            href={whatsappLink(whatsappMessages.mobileBar)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#25d366] py-2.5 text-[11px] font-bold text-white transition active:scale-95"
+            whileTap={{ scale: 0.95 }}
+            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#25d366] py-2.5 text-[11px] font-bold text-white"
           >
             <WhatsApp className="h-4 w-4" />
             WhatsApp
-          </a>
-          <a
+          </motion.a>
+          <motion.a
             href="#quote"
-            className="flex flex-col items-center gap-0.5 rounded-xl bg-yellow-accent py-2.5 text-[11px] font-bold text-forest transition active:scale-95"
+            whileTap={{ scale: 0.95 }}
+            className="flex flex-col items-center gap-0.5 rounded-xl bg-yellow-accent py-2.5 text-[11px] font-bold text-forest"
           >
             <ClipboardCheck className="h-4 w-4" />
             Get quote
-          </a>
+          </motion.a>
         </div>
       </div>
     </div>
+    </MotionConfig>
   );
 }
