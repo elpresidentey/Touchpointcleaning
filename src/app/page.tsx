@@ -57,7 +57,6 @@ const allServices = [...cleaningServices, ...pestServices];
 const heroSlides = [
   {
     image: "/images/hero-cleaning.webp",
-    badge: "Serving Lagos · RC 9944776",
     title: (
       <>
         Cleaning &amp;{" "}
@@ -69,7 +68,6 @@ const heroSlides = [
   },
   {
     image: "/images/hero-pest.webp",
-    badge: "The Touchpoint standard",
     title: (
       <>
         We sweat the <span className="font-medium text-yellow-accent">details</span>, so you
@@ -501,11 +499,7 @@ export default function Home() {
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Top utility bar */}
       <div className="hidden bg-forest text-white md:block">
-        <div className="mx-auto flex h-9 max-w-6xl items-center justify-between gap-4 px-6 text-[11px] font-semibold tracking-wide text-white/70">
-          <p className="inline-flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-yellow-accent" />
-            Serving Lagos &amp; surrounding communities · RC 9944776
-          </p>
+        <div className="mx-auto flex h-9 max-w-6xl items-center justify-end gap-4 px-6 text-[11px] font-semibold tracking-wide text-white/70">
           <p className="inline-flex items-center gap-5">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3 w-3 text-yellow-accent" />
@@ -658,11 +652,6 @@ export default function Home() {
           <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-3 pb-20 text-center sm:px-8 sm:pt-5 sm:pb-24 md:py-10 lg:py-12">
             <div className="w-full max-w-4xl">
               <div key={currentHeroSlide} aria-live={isHeroHovered ? "polite" : "off"}>
-                <span className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md sm:text-[11px]">
-                  <span className="h-2 w-2 rounded-full bg-yellow-accent" />
-                  {heroSlides[currentHeroSlide].badge}
-                </span>
-
                 <h1 className="animate-rise anim-1 mx-auto mt-2.5 font-display text-[clamp(2rem,min(8.4vw,10svh),4.5rem)] font-semibold leading-[1.03] tracking-[-0.02em] text-white text-balance sm:mt-5">
                   {heroSlides[currentHeroSlide].title}
                 </h1>
